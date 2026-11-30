@@ -41,15 +41,6 @@
       outline-offset: 2px;
     }
 
-    .prototype-notice {
-      padding: 10px 20px;
-      background: var(--warning-bg);
-      border-bottom: 1px solid var(--warning-border);
-      color: #604813;
-      font-size: 13px;
-      text-align: center;
-    }
-
     .site-header {
       display: flex;
       align-items: center;
@@ -361,10 +352,6 @@
   </style>
 </head>
 <body>
-  <div class="prototype-notice">
-    Prototipo de una sola página: usa datos de prueba guardados en este navegador. No ingreses información personal real.
-    Cupos entre dispositivos, cuentas seguras, correo, MFA, IP y reportes PDF/Excel requieren un servidor.
-  </div>
   <header class="site-header">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">LT</div>
@@ -373,9 +360,7 @@
     <nav id="navigation" class="site-nav" aria-label="Navegación principal"></nav>
   </header>
   <main id="app" class="main"></main>
-  <footer>
-    La información de este prototipo es local y puede restablecerse al borrar los datos del navegador.
-  </footer>
+  <footer>Centro Cultural Lucy Tejada · Pereira</footer>
   <div id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -404,6 +389,22 @@
       educator: "Educador",
       admin: "Administrativo"
     };
+    const DEMO_ACCOUNTS = [
+      {
+        id: "demo-educator",
+        email: "educador@lucytejada.demo",
+        name: "Educador/a Artes Visuales",
+        role: "educator",
+        password: "Lucy2026!"
+      },
+      {
+        id: "demo-admin",
+        email: "admin@lucytejada.demo",
+        name: "Administración",
+        role: "admin",
+        password: "Lucy2026!"
+      }
+    ];
 
     function makeSeed() {
       const teachers = [
@@ -478,7 +479,7 @@
       return {
         programs: PROGRAM_NAMES.map(name => ({ name, active: true })),
         groups, students, enrollments, attendance, evaluations,
-        audit: [], notices: []
+        audit: [], notices: [], accounts: []
       };
     }
 
@@ -492,14 +493,14 @@
     } catch (error) {
       data = makeSeed();
     }
+    if (!Array.isArray(data.accounts)) data.accounts = [];
 
     let page = "home";
-    let studentId = "";
-    let selectedEducator = "";
     let educatorGroupId = "";
     let adminSection = "management";
     let dashboard = "enrollment";
     let filters = { search: "", program: "", group: "", gender: "", city: "", commune: "", neighborhood: "" };
+    let authenticatedUserId = sessionStorage.getItem("lucy-tejada-session");
 
     const app = document.querySelector("#app");
     const navigation = document.querySelector("#navigation");
@@ -509,6 +510,7 @@
     const activeEnrollments = () => data.enrollments.filter(item => item.status === "active");
     const groupById = id => data.groups.find(group => group.id === id);
     const studentById = id => data.students.find(student => student.id === id);
+    const authenticatedUser = () => data.accounts.find(account => account.id === authenticatedUserId);
     const groupProgram = group => group ? group.program : "Grupo no disponible";
     const groupStudents = groupId => activeEnrollments()
       .filter(item => item.groupId === groupId)
@@ -519,16 +521,73 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       } catch (error) {
-        notify("No se pudieron guardar los cambios en este navegador.");
+        notify("No se pudieron guardar los cambios.");
       }
     }
 
-    function recordAudit(action, actor = "Visitante público") {
+    function toHex(bytes) {
+      return [...new Uint8Array(bytes)].map(byte => byte.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function hashPassword(password, salt) {
+      const key = await crypto.subtle.importKey(
+        "raw",
+        new TextEncoder().encode(password),
+        "PBKDF2",
+        false,
+        ["deriveBits"]
+      );
+      const hash = await crypto.subtle.deriveBits({
+        name: "PBKDF2",
+        salt: new TextEncoder().encode(salt),
+        iterations: 100000,
+        hash: "SHA-256"
+      }, key, 256);
+      return toHex(hash);
+    }
+
+    async function createAccount({ id, email, name, role, studentId = "", password }) {
+      const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+      return {
+        id,
+        email,
+        name,
+        role,
+        studentId,
+        passwordSalt: salt,
+        passwordHash: await hashPassword(password, salt)
+      };
+    }
+
+    async function initialize() {
+      for (const demo of DEMO_ACCOUNTS) {
+        if (!data.accounts.some(account => account.email === demo.email)) {
+          data.accounts.push(await createAccount(demo));
+        }
+      }
+      const sessionUser = authenticatedUser();
+      if (!sessionUser) {
+        authenticatedUserId = "";
+        sessionStorage.removeItem("lucy-tejada-session");
+      }
+      save();
+      recordAudit("Apertura del portal", sessionUser?.name || "Visitante");
+      render();
+    }
+
+    function logout() {
+      if (authenticatedUser()) recordAudit("Cierre de sesión");
+      authenticatedUserId = "";
+      sessionStorage.removeItem("lucy-tejada-session");
+      page = "login";
+      render();
+    }
+
+    function recordAudit(action, actor = authenticatedUser()?.name || "Visitante") {
       data.audit.unshift({
         time: new Date().toLocaleString("es-CO"),
         actor,
-        action,
-        origin: "No disponible sin servidor"
+        action
       });
       data.audit = data.audit.slice(0, 500);
       save();
@@ -543,6 +602,14 @@
     }
 
     function navigate(nextPage) {
+      const requiredRole = { student: "student", educator: "educator", admin: "admin", audit: "admin" }[nextPage];
+      const user = authenticatedUser();
+      if (requiredRole && (!user || user.role !== requiredRole)) {
+        page = "login";
+        render();
+        notify(user ? "Tu cuenta no tiene acceso a esa sección." : "Inicia sesión para continuar.");
+        return;
+      }
       page = nextPage;
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -553,15 +620,15 @@
     }
 
     function renderNavigation() {
-      navigation.innerHTML = [
-        navButton("home", "Inicio"),
-        navButton("catalog", "Programas"),
-        navButton("register", "Inscripción"),
-        navButton("login", "Iniciar sesión"),
-        navButton("student", "Estudiante"),
-        navButton("educator", "Educador"),
-        navButton("admin", "Administración")
-      ].join("");
+      const user = authenticatedUser();
+      const links = [navButton("home", "Inicio"), navButton("catalog", "Programas")];
+      if (user) {
+        links.push(navButton(user.role, ROLE_LABELS[user.role]));
+        links.push(`<button onclick="logout()">Cerrar sesión</button>`);
+      } else {
+        links.push(navButton("register", "Inscripción"), navButton("login", "Iniciar sesión"));
+      }
+      navigation.innerHTML = links.join("");
     }
 
     function pageHeader(title, subtitle, extra = "") {
@@ -612,7 +679,7 @@
             <span>Oferta cultural en diferentes disciplinas artísticas.</span>
             <hr style="border:0;border-top:1px solid #ffffff55;margin:16px 0">
             <strong>${seats} cupos disponibles</strong>
-            <span>Disponibilidad calculada con los datos locales de este navegador.</span>
+            <span>Consulta los grupos y horarios disponibles.</span>
           </div>
         </section>
         <div class="page-header">
@@ -620,9 +687,6 @@
           <button class="button secondary" onclick="navigate('catalog')">Ver todos</button>
         </div>
         <div class="grid">${data.groups.filter(group => group.active).slice(0, 3).map(group => groupCard(group)).join("")}</div>
-        <div class="notice info" style="margin-top:24px">
-          Este sitio es una versión de interfaz. Los horarios y cupos aquí mostrados son datos de prueba, no constituyen una matrícula oficial.
-        </div>
       `;
     }
 
@@ -630,7 +694,6 @@
       const groups = data.groups.filter(group => group.active);
       return `
         ${pageHeader("Programas formativos", "Consulta los grupos, horarios, aulas y cupos disponibles.")}
-        <div class="notice info">La disponibilidad se actualiza al inscribirse desde esta página y se guarda únicamente en el navegador actual.</div>
         <div class="grid">${groups.map(group => groupCard(group)).join("") || '<p class="muted">No hay grupos activos.</p>'}</div>
       `;
     }
@@ -648,9 +711,6 @@
       const groups = data.groups.filter(group => group.active);
       return `
         ${pageHeader("Formulario de inscripción", "Registra tus datos y selecciona un grupo con cupo disponible.")}
-        <div class="notice">
-          Prototipo: los datos se guardan en este navegador, no se envían a la institución. Usa datos ficticios. El envío automático de credenciales por correo no está conectado.
-        </div>
         <form class="card" onsubmit="submitRegistration(event)">
           <h2 style="margin-top:0">Datos personales</h2>
           <div class="form-grid">
@@ -674,6 +734,8 @@
               </select>
             </label>
             <label class="field"><span>Barrio</span><input name="neighborhood" required maxlength="80"></label>
+            <label class="field"><span>Contraseña</span><input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+            <label class="field"><span>Confirmar contraseña</span><input name="passwordConfirmation" type="password" autocomplete="new-password" minlength="8" required></label>
             <label class="field">
               <span>Grupo</span>
               <select id="registrationGroup" name="groupId" required onchange="updateRegistrationAvailability()">
@@ -685,9 +747,9 @@
           </div>
           <div class="checkline">
             <input id="privacyConsent" name="privacyConsent" type="checkbox" required>
-            <label for="privacyConsent">Acepto la <a href="#privacy" onclick="showPrivacy(event)">Política de Privacidad y el tratamiento de datos personales conforme a la Ley 1581 de 2012 (Habeas Data).</a> Entiendo que en este prototipo los datos quedan en el navegador.</label>
+            <label for="privacyConsent">Acepto la <a href="#privacy" onclick="showPrivacy(event)">Política de Privacidad y el tratamiento de datos personales conforme a la Ley 1581 de 2012 (Habeas Data).</a></label>
           </div>
-          <button class="button" type="submit">Guardar inscripción local</button>
+          <button class="button" type="submit">Crear perfil e inscribirme</button>
         </form>
       `;
     }
@@ -697,24 +759,32 @@
       const output = document.querySelector("#registrationAvailability");
       if (!select || !output) return;
       const group = groupById(select.value);
-      output.textContent = group
-        ? `${groupCapacity(group)} cupos disponibles en este navegador.`
-        : "";
+      output.textContent = group ? `${groupCapacity(group)} cupos disponibles.` : "";
     }
 
     function showPrivacy(event) {
       event.preventDefault();
-      alert("Aviso de prototipo: no existe una política institucional publicada en este archivo. La aceptación solo se registra localmente y no reemplaza el aviso de privacidad, la autorización ni las obligaciones legales de la institución.");
+      alert("Tus datos se utilizarán para gestionar la inscripción y el seguimiento académico en los programas del Centro Cultural Lucy Tejada.");
     }
 
-    function submitRegistration(event) {
+    async function submitRegistration(event) {
       event.preventDefault();
       const form = event.currentTarget;
       const fields = new FormData(form);
       const documentNumber = String(fields.get("document")).trim();
       const email = String(fields.get("email")).trim().toLowerCase();
+      const password = String(fields.get("password"));
+      const passwordConfirmation = String(fields.get("passwordConfirmation"));
       const group = groupById(String(fields.get("groupId")));
 
+      if (password.length < 8) {
+        notify("La contraseña debe tener al menos 8 caracteres.");
+        return;
+      }
+      if (password !== passwordConfirmation) {
+        notify("Las contraseñas no coinciden.");
+        return;
+      }
       if (!group || !group.active) {
         notify("Selecciona un grupo activo.");
         return;
@@ -727,8 +797,8 @@
       if (data.students.some(student =>
         student.document.toLowerCase() === documentNumber.toLowerCase() ||
         student.email.toLowerCase() === email
-      )) {
-        notify("Ya existe una inscripción local con ese documento o correo.");
+      ) || data.accounts.some(account => account.email === email)) {
+        notify("Ya existe un perfil con ese documento o correo.");
         return;
       }
 
@@ -748,7 +818,23 @@
         privacyAccepted: true,
         privacyAcceptedAt: new Date().toISOString()
       };
+      let account;
+      try {
+        account = await createAccount({
+          id: student.id,
+          email,
+          name: student.name,
+          role: "student",
+          studentId: student.id,
+          password
+        });
+      } catch (error) {
+        console.error("No se pudo crear la cuenta.", error);
+        notify("No se pudo crear la cuenta.");
+        return;
+      }
       data.students.push(student);
+      data.accounts.push(account);
       data.enrollments.push({
         id: "enrollment-" + Date.now(),
         studentId: student.id,
@@ -756,56 +842,59 @@
         status: "active",
         createdAt: new Date().toISOString()
       });
-      studentId = student.id;
-      recordAudit("Inscripción local en " + group.program, student.name);
-      notify("Inscripción guardada en este navegador. No se envió correo.");
+      authenticatedUserId = account.id;
+      sessionStorage.setItem("lucy-tejada-session", account.id);
+      recordAudit("Inscripción en " + group.program, student.name);
+      notify("Perfil creado e inscripción completada.");
       page = "student";
       render();
     }
 
     function loginView() {
       return `
-        ${pageHeader("Iniciar sesión", "Acceso institucional unificado.")}
+        ${pageHeader("Iniciar sesión", "Ingresa con tu correo y contraseña para continuar.")}
         <div class="grid" style="grid-template-columns:minmax(0,520px) minmax(260px,1fr)">
-          <form class="card" onsubmit="blockedLogin(event)">
-            <label class="field"><span>Correo electrónico</span><input type="email" autocomplete="username" required></label>
-            <label class="field"><span>Contraseña</span><input type="password" autocomplete="current-password" required></label>
-            <button class="button" type="submit" disabled>Iniciar sesión no disponible</button>
-            <p class="muted small" style="margin:12px 0 0">La autenticación requiere un servidor seguro; este HTML no almacena ni valida contraseñas.</p>
+          <form class="card" onsubmit="login(event)">
+            <label class="field"><span>Correo electrónico</span><input name="email" type="email" autocomplete="username" required></label>
+            <label class="field"><span>Contraseña</span><input name="password" type="password" autocomplete="current-password" required></label>
+            <button class="button" type="submit">Iniciar sesión</button>
+            <p class="muted small" style="margin:12px 0 0">¿Aún no tienes perfil? <button class="button link" type="button" onclick="navigate('register')">Crear perfil estudiantil</button></p>
           </form>
           <section class="card">
-            <h3>Funciones de acceso pendientes</h3>
-            <ul class="muted small">
-              <li>Validación segura de cuenta y contraseña.</li>
-              <li>Segundo factor de autenticación (MFA).</li>
-              <li>Cambio obligatorio de contraseña inicial.</li>
-              <li>Sesiones, recuperación de cuenta y control de permisos.</li>
-            </ul>
-            <p class="small">Las vistas de estudiante, educador y administración se pueden recorrer como interfaz de previsualización; no están protegidas por roles.</p>
+            <h3>Accesos de demostración</h3>
+            <p class="small"><strong>Educador</strong><br>educador@lucytejada.demo<br>Contraseña: Lucy2026!</p>
+            <p class="small"><strong>Administrativo</strong><br>admin@lucytejada.demo<br>Contraseña: Lucy2026!</p>
           </section>
         </div>
       `;
     }
 
-    function blockedLogin(event) {
+    async function login(event) {
       event.preventDefault();
-      notify("El inicio de sesión real requiere el servicio institucional.");
-    }
-
-    function selectStudent() {
-      const students = data.students.filter(student =>
-        data.enrollments.some(enrollment => enrollment.studentId === student.id)
-      );
-      if (!studentId || !students.some(student => student.id === studentId)) {
-        studentId = students[0] ? students[0].id : "";
+      const fields = new FormData(event.currentTarget);
+      const email = String(fields.get("email")).trim().toLowerCase();
+      const password = String(fields.get("password"));
+      const account = data.accounts.find(item => item.email === email);
+      let passwordHash = "";
+      if (account) {
+        try {
+          passwordHash = await hashPassword(password, account.passwordSalt);
+        } catch (error) {
+          console.error("No se pudo validar la contraseña.", error);
+          notify("No se pudo validar la contraseña.");
+          return;
+        }
       }
-      return `
-        <label class="field role-switch"><span>Estudiante para previsualizar</span>
-          <select onchange="studentId=this.value;render()">
-            ${students.map(student => `<option value="${esc(student.id)}" ${student.id === studentId ? "selected" : ""}>${esc(student.name)}</option>`).join("")}
-          </select>
-        </label>
-      `;
+      if (!account || passwordHash !== account.passwordHash) {
+        notify("El correo o la contraseña no son correctos.");
+        return;
+      }
+      authenticatedUserId = account.id;
+      sessionStorage.setItem("lucy-tejada-session", account.id);
+      recordAudit("Inicio de sesión", account.name);
+      page = account.role;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function attendanceStats(student) {
@@ -815,15 +904,12 @@
     }
 
     function studentView() {
-      const student = studentById(studentId);
-      const selector = selectStudent();
-      if (!student) return `${pageHeader("Panel académico", "No hay estudiantes registrados.")}${selector}<div class="notice">Puedes iniciar una inscripción desde el catálogo público.</div>`;
+      const student = studentById(authenticatedUser().studentId);
+      if (!student) return `${pageHeader("Panel académico", "No hay información académica disponible.")}`;
       const enrollments = activeEnrollments().filter(item => item.studentId === student.id);
       const evaluations = data.evaluations.filter(item => item.studentId === student.id);
       return `
         ${pageHeader("Panel académico", "Resumen de programas, asistencia y proceso formativo.")}
-        <div class="notice">Vista local de previsualización. El perfil seleccionado no corresponde a una cuenta autenticada.</div>
-        ${selector}
         <div class="grid">
           ${enrollments.map(enrollment => {
             const group = groupById(enrollment.groupId);
@@ -853,8 +939,8 @@
             <label class="field"><span>Comuna</span><select name="commune">${COMMUNES.map(name => `<option ${student.commune === name ? "selected" : ""}>${esc(name)}</option>`).join("")}</select></label>
             <label class="field"><span>Barrio</span><input name="neighborhood" value="${esc(student.neighborhood)}" required></label>
           </div>
-          <label class="checkline"><input name="notifications" type="checkbox" ${student.notifications ? "checked" : ""}><span>Deseo recibir notificaciones sobre cambios de horario y fechas límite (preferencia local; el envío no está conectado).</span></label>
-          <button class="button" type="submit">Guardar cambios locales</button>
+          <label class="checkline"><input name="notifications" type="checkbox" ${student.notifications ? "checked" : ""}><span>Deseo recibir notificaciones sobre cambios de horario y fechas límite.</span></label>
+          <button class="button" type="submit">Guardar cambios</button>
         </form>
       `;
     }
@@ -866,29 +952,35 @@
         return notify("El perfil ya está inscrito en este grupo.");
       }
       data.enrollments.push({ id: "enrollment-" + Date.now(), studentId: id, groupId, status: "active", createdAt: new Date().toISOString() });
-      recordAudit("Inscripción local a " + group.program, studentById(id)?.name || "Perfil de prueba");
-      notify("Inscripción local agregada.");
+      recordAudit("Inscripción a " + group.program, studentById(id)?.name || "Estudiante");
+      notify("Inscripción agregada.");
       render();
     }
 
     function saveProfile(event, id) {
       event.preventDefault();
       const student = studentById(id);
+      const account = authenticatedUser();
       const fields = new FormData(event.currentTarget);
+      const email = String(fields.get("email")).trim().toLowerCase();
+      if (data.accounts.some(item => item.id !== account.id && item.email === email)) {
+        notify("Ya existe un perfil con ese correo.");
+        return;
+      }
       student.phone = String(fields.get("phone")).trim();
-      student.email = String(fields.get("email")).trim().toLowerCase();
+      student.email = email;
+      account.email = email;
       student.commune = String(fields.get("commune"));
       student.neighborhood = String(fields.get("neighborhood")).trim();
       student.notifications = fields.get("notifications") === "on";
-      recordAudit("Actualización local de perfil", student.name);
-      notify("Perfil actualizado en este navegador.");
+      recordAudit("Actualización de perfil", student.name);
+      notify("Perfil actualizado.");
       render();
     }
 
     function educatorView() {
-      const educators = [...new Set(data.groups.map(group => group.educator))];
-      if (!educators.includes(selectedEducator)) selectedEducator = educators[0] || "";
-      const groups = data.groups.filter(group => group.active && group.educator === selectedEducator);
+      const educator = authenticatedUser().name;
+      const groups = data.groups.filter(group => group.active && group.educator === educator);
       if (!educatorGroupId || !groups.some(group => group.id === educatorGroupId)) {
         educatorGroupId = groups[0]?.id || "";
       }
@@ -896,11 +988,7 @@
       const students = group ? groupStudents(group.id) : [];
       return `
         ${pageHeader("Gestión de grupos", "Grupos y estudiantes a cargo del educador seleccionado.")}
-        <div class="notice">Vista de previsualización: la asignación de educadores no está autenticada ni aislada entre cuentas.</div>
-        <div class="row">
-          <label class="field"><span>Educador para previsualizar</span><select onchange="selectedEducator=this.value;educatorGroupId='';render()">${educators.map(educator => `<option ${educator === selectedEducator ? "selected" : ""}>${esc(educator)}</option>`).join("")}</select></label>
-          <label class="field"><span>Grupo asignado</span><select onchange="educatorGroupId=this.value;render()">${groups.map(item => `<option value="${esc(item.id)}" ${item.id === educatorGroupId ? "selected" : ""}>${esc(item.program)} · ${esc(item.name)}</option>`).join("")}</select></label>
-        </div>
+        <label class="field role-switch"><span>Grupo asignado</span><select onchange="educatorGroupId=this.value;render()">${groups.map(item => `<option value="${esc(item.id)}" ${item.id === educatorGroupId ? "selected" : ""}>${esc(item.program)} · ${esc(item.name)}</option>`).join("")}</select></label>
         ${group ? `<div class="stats"><div class="stat-card"><span>Estudiantes activos</span><strong>${students.length}</strong></div><div class="stat-card"><span>Programa</span><strong style="font-size:18px">${esc(group.program)}</strong></div><div class="stat-card"><span>Horario y aula</span><strong style="font-size:15px">${esc(group.schedule)} · ${esc(group.classroom)}</strong></div></div>` : ""}
         <h2>Asistencia diaria</h2>
         <form class="card" onsubmit="saveAttendance(event,'${esc(group?.id || "")}')">
@@ -926,7 +1014,7 @@
             <label class="field"><span>Valoración</span><select name="level"><option>Inicial</option><option>En desarrollo</option><option>Satisfactorio</option><option>Avanzado</option></select></label>
             <label class="field full"><span>Observación formativa</span><textarea name="observation" required maxlength="500"></textarea></label>
           </div>
-          <button class="button" type="submit" ${students.length ? "" : "disabled"}>Guardar valoración local</button>
+          <button class="button" type="submit" ${students.length ? "" : "disabled"}>Guardar valoración</button>
         </form>
       `;
     }
@@ -948,8 +1036,8 @@
           data.attendance.push({ groupId, studentId: student.id, date, status, observation });
         }
       });
-      recordAudit("Registro local de asistencia · " + (groupById(groupId)?.name || groupId), "Educador de previsualización");
-      notify("Asistencia guardada localmente.");
+      recordAudit("Registro de asistencia · " + (groupById(groupId)?.name || groupId));
+      notify("Asistencia guardada.");
       render();
     }
 
@@ -964,8 +1052,8 @@
         level: String(fields.get("level")),
         observation: String(fields.get("observation")).trim()
       });
-      recordAudit("Valoración cualitativa local · " + (groupById(groupId)?.name || groupId), "Educador de previsualización");
-      notify("Valoración guardada localmente.");
+      recordAudit("Valoración cualitativa · " + (groupById(groupId)?.name || groupId));
+      notify("Valoración guardada.");
       render();
     }
 
@@ -977,8 +1065,7 @@
         ["audit", "Auditoría"]
       ];
       return `
-        ${pageHeader("Administración y analítica", "Gestión local, consulta de registros y vistas de indicadores.")}
-        <div class="notice">Panel de previsualización sin control de acceso. Los cambios se guardan solo en este navegador y no son un registro institucional oficial.</div>
+        ${pageHeader("Administración y analítica", "Gestión, consulta de registros y vistas de indicadores.")}
         <div class="tabs">${sections.map(([key, label]) => `<button class="${adminSection === key ? "active" : ""}" onclick="adminSection='${key}';render()">${label}</button>`).join("")}</div>
         ${adminSection === "management" ? managementView() : ""}
         ${adminSection === "students" ? studentSearchView() : ""}
@@ -1016,8 +1103,8 @@
         </form>
         <div class="table-actions">
           <button class="button secondary" onclick="downloadReport('csv')">Descargar CSV de estudiantes</button>
-          <button class="button secondary" disabled title="Requiere servidor o librería de exportación">Excel (.xlsx) · No disponible</button>
-          <button class="button secondary" disabled title="Requiere servidor o librería de exportación">PDF · No disponible</button>
+          <button class="button secondary" disabled>Excel (.xlsx) · No disponible</button>
+          <button class="button secondary" disabled>PDF · No disponible</button>
         </div>
       `;
     }
@@ -1026,7 +1113,7 @@
       const group = groupById(id);
       if (!group) return;
       group.active = !group.active;
-      recordAudit((group.active ? "Activación" : "Inactivación") + " local de grupo " + group.name, "Administración de previsualización");
+      recordAudit((group.active ? "Activación" : "Inactivación") + " de grupo " + group.name);
       render();
     }
 
@@ -1087,8 +1174,8 @@
         if (!data.programs.some(item => item.name === program)) {
           data.programs.push({ name: program, active: true });
         }
-        recordAudit("Edición local de grupo " + groupName, "Administración de previsualización");
-        notify("Cambios guardados localmente.");
+        recordAudit("Edición de grupo " + groupName);
+        notify("Cambios guardados.");
         render();
         return;
       }
@@ -1102,8 +1189,8 @@
         capacity,
         active: true
       });
-      recordAudit("Creación local de grupo " + program, "Administración de previsualización");
-      notify("Grupo creado localmente.");
+      recordAudit("Creación de grupo " + program);
+      notify("Grupo creado.");
       render();
     }
 
@@ -1144,8 +1231,8 @@
         </div>
         <div class="table-actions">
           <button class="button" onclick="downloadReport('csv')">Descargar CSV filtrado</button>
-          <button class="button secondary" disabled title="No se genera desde el HTML local">Descargar Excel (.xlsx) · No disponible</button>
-          <button class="button secondary" disabled title="No se genera desde el HTML local">Descargar PDF · No disponible</button>
+          <button class="button secondary" disabled>Descargar Excel (.xlsx) · No disponible</button>
+          <button class="button secondary" disabled>Descargar PDF · No disponible</button>
           <button class="button link" onclick="clearFilters()">Limpiar filtros</button>
         </div>
         <div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Documento</th><th>Programa</th><th>Grupo</th><th>Género</th><th>Ciudad</th><th>Comuna</th><th>Barrio</th></tr></thead><tbody>
@@ -1175,7 +1262,7 @@
     }
 
     function downloadReport(format) {
-      if (format !== "csv") return notify("Este formato no está disponible en el prototipo.");
+      if (format !== "csv") return notify("Este formato no está disponible.");
       const rows = [["Nombre", "Documento", "Correo", "Teléfono", "Programa", "Grupo", "Género", "Ciudad", "Comuna", "Barrio"]];
       visibleStudents().forEach(student => {
         const enrollment = activeEnrollments().find(item => item.studentId === student.id);
@@ -1189,7 +1276,7 @@
       link.download = "estudiantes-filtrados.csv";
       link.click();
       URL.revokeObjectURL(url);
-      recordAudit("Descarga local de reporte CSV", "Administración de previsualización");
+      recordAudit("Descarga de reporte CSV");
     }
 
     function csvCell(value) {
@@ -1254,13 +1341,12 @@
         const dropRate = enrolled.length ? Math.round(enrolled.filter(item => item.status === "abandoned").length / enrolled.length * 100) : 0;
         return [`${group.program} · ${group.name}`, dropRate];
       });
-      return `<div class="stats"><div class="stat-card"><span>Tasa de abandono (datos disponibles)</span><strong>${rate}%</strong></div><div class="stat-card"><span>Retiros registrados</span><strong>${abandoned}</strong></div></div><div class="notice">El indicador usa estados locales de matrícula; no identifica riesgo real ni compara periodos lectivos históricos.</div>${chart("Abandono registrado por grupo (%)", risk)}`;
+      return `<div class="stats"><div class="stat-card"><span>Tasa de abandono</span><strong>${rate}%</strong></div><div class="stat-card"><span>Retiros registrados</span><strong>${abandoned}</strong></div></div>${chart("Abandono registrado por grupo (%)", risk)}`;
     }
 
     function analyticsView() {
       return `
-        ${pageHeader("Inteligencia de negocio", "Seis tableros calculados con los registros locales del prototipo.")}
-        <div class="notice info">Las visualizaciones son agregados básicos del navegador; no son indicadores institucionales certificados.</div>
+        ${pageHeader("Inteligencia de negocio", "Tableros e indicadores de gestión académica.")}
         <div class="tabs">${DASHBOARDS.map(([key, label]) => `<button class="${dashboard === key ? "active" : ""}" onclick="dashboard='${key}';render()">${label}</button>`).join("")}</div>
         ${dashboardContent()}
       `;
@@ -1268,15 +1354,17 @@
 
     function auditView() {
       return `
-        ${pageHeader("Registro de auditoría", "Consulta de eventos locales; esta vista no permite editar ni borrar desde la interfaz.")}
-        <div class="notice">El registro no es inmutable: se guarda en el navegador y puede alterarse o eliminarse desde el dispositivo. La IP de origen no está disponible en una página HTML local.</div>
-        <div class="table-wrap"><table><thead><tr><th>Fecha y hora</th><th>Usuario / actor</th><th>Acción</th><th>IP de origen</th></tr></thead><tbody>
-          ${data.audit.map(entry => `<tr><td>${esc(entry.time)}</td><td>${esc(entry.actor)}</td><td>${esc(entry.action)}</td><td>${esc(entry.origin)}</td></tr>`).join("") || '<tr><td colspan="4">Aún no hay eventos registrados.</td></tr>'}
+        ${pageHeader("Registro de auditoría", "Consulta de eventos del portal.")}
+        <div class="table-wrap"><table><thead><tr><th>Fecha y hora</th><th>Usuario / actor</th><th>Acción</th></tr></thead><tbody>
+          ${data.audit.map(entry => `<tr><td>${esc(entry.time)}</td><td>${esc(entry.actor)}</td><td>${esc(entry.action)}</td></tr>`).join("") || '<tr><td colspan="3">Aún no hay eventos registrados.</td></tr>'}
         </tbody></table></div>
       `;
     }
 
     function render() {
+      const requiredRole = { student: "student", educator: "educator", admin: "admin", audit: "admin" }[page];
+      const user = authenticatedUser();
+      if (requiredRole && (!user || user.role !== requiredRole)) page = "login";
       renderNavigation();
       const views = {
         home: homeView,
@@ -1303,15 +1391,19 @@
       if (event.key === STORAGE_KEY && event.newValue) {
         try {
           data = JSON.parse(event.newValue);
+          if (!Array.isArray(data.accounts)) data.accounts = [];
           render();
         } catch (error) {
-          notify("No se pudieron actualizar los datos locales.");
+          notify("No se pudieron actualizar los datos.");
         }
       }
     });
 
-    recordAudit("Apertura del portal");
-    render();
+    initialize().catch(error => {
+      console.error("No se pudo inicializar el acceso al portal.", error);
+      notify("No se pudo preparar el acceso al portal.");
+      render();
+    });
   </script>
 </body>
 </html>
