@@ -1,129 +1,1038 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<title>Portal Centro Lucy Tejada · MVP</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>
-:root{--bg:#F3F5F8;--sf:#FFFFFF;--tx:#1B2238;--mu:#566074;--ln:#D9DEE8;--pr:#3B3FA8;--pt:#FFFFFF;--ac:#F2A33A;--ok:#17724F;--er:#B3261E;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12151F;--sf:#1B2030;--tx:#E8EAF2;--mu:#9AA3B8;--ln:#2D3448;--pr:#8E92F0;--pt:#12151F;--ok:#4CC38A;--er:#FF8A80}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#12151F;--sf:#1B2030;--tx:#E8EAF2;--mu:#9AA3B8;--ln:#2D3448;--pr:#8E92F0;--pt:#12151F;--ok:#4CC38A;--er:#FF8A80}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px;background:var(--sf);border-bottom:1px solid var(--ln)}
-.brand{font:italic 700 22px Georgia,serif;margin-right:auto}
-.brand small{font:400 14px system-ui,sans-serif;color:var(--mu);margin-left:8px}
-.who{font-size:14px;color:var(--mu)}
-main{max-width:980px;margin:0 auto;padding:20px}
-nav{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap}
-nav button{background:none;border:1px solid var(--ln);color:var(--tx);padding:8px 14px;border-radius:8px;font:inherit;cursor:pointer}
-nav button.on{background:var(--pr);border-color:var(--pr);color:var(--pt)}
-h1{font-size:26px;margin:0 0 6px}h2{font-size:19px;margin:24px 0 10px}
-.mu{color:var(--mu);font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
-.card{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:16px}
-.card h3{margin:0 0 4px;font-size:17px}
-.bar{height:8px;background:var(--ln);border-radius:4px;margin:10px 0 6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
-button.b,a.b{background:var(--pr);color:var(--pt);border:0;border-radius:8px;padding:9px 14px;font:inherit;cursor:pointer}
-button.b:disabled{opacity:.45;cursor:not-allowed}
-button.g{background:none;border:1px solid var(--ln);color:var(--tx);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
-input,select{font:inherit;padding:9px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--sf);color:var(--tx);width:100%}
-label{display:block;font-size:14px;color:var(--mu);margin:12px 0 4px}
-.login{max-width:400px;margin:40px auto}
-.demo{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.err{color:var(--er);font-size:14px;margin-top:10px;min-height:20px}
-.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;background:var(--sf);border:1px solid var(--ln)}
-th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--ln)}th{color:var(--mu);font-weight:600;font-size:14px}
-.row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.row>div{flex:1;min-width:150px}
-.ck{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--ln);background:var(--sf)}.ck input{width:20px;height:20px}
-.ok{color:var(--ok)}.ko{color:var(--er)}
-#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}
-#toast.on{opacity:1}
-footer{max-width:980px;margin:10px auto 30px;padding:0 20px;font-size:13px;color:var(--mu)}
-footer button{background:none;border:0;color:var(--pr);cursor:pointer;font:inherit;text-decoration:underline;padding:0}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portal - Centro Lucy Tejada</title>
+  <style>
+    :root {
+      --background: #f4f6fb;
+      --surface: #ffffff;
+      --surface-alt: #f8f9fd;
+      --text: #20243a;
+      --muted: #69718a;
+      --border: #dfe3ee;
+      --primary: #4546a8;
+      --primary-dark: #34358b;
+      --accent: #ef9d32;
+      --success: #17724f;
+      --danger: #b3261e;
+      --shadow: 0 12px 34px rgba(43, 48, 82, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--background);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button,
+    select {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid rgba(239, 157, 50, 0.55);
+      outline-offset: 2px;
+    }
+
+    .login-shell {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .login-card {
+      width: min(100%, 420px);
+      padding: 36px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-mark {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 20px;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #fff;
+      font-family: Georgia, serif;
+      font-size: 25px;
+      font-style: italic;
+    }
+
+    .login-card h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+    }
+
+    .subtitle,
+    .muted {
+      color: var(--muted);
+    }
+
+    .subtitle {
+      margin: 0 0 26px;
+    }
+
+    .field {
+      display: block;
+      margin-bottom: 16px;
+    }
+
+    .field span {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    input:disabled {
+      color: var(--muted);
+      background: var(--surface-alt);
+    }
+
+    .primary-button,
+    .secondary-button,
+    .ghost-button {
+      min-height: 42px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-weight: 700;
+    }
+
+    .primary-button {
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .primary-button:hover {
+      border-color: var(--primary-dark);
+      background: var(--primary-dark);
+    }
+
+    .primary-button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .secondary-button {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .ghost-button {
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+    }
+
+    .login-card .primary-button {
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    .error {
+      min-height: 21px;
+      margin: 10px 0;
+      color: var(--danger);
+      font-size: 14px;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      padding: 24px 18px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 0 8px 28px;
+    }
+
+    .sidebar-brand .brand-mark {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 auto;
+      margin: 0;
+      border-radius: 11px;
+      font-size: 20px;
+    }
+
+    .sidebar-brand strong,
+    .sidebar-brand small {
+      display: block;
+    }
+
+    .sidebar-brand small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .navigation {
+      display: grid;
+      gap: 5px;
+    }
+
+    .navigation button {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 12px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+      font-weight: 650;
+    }
+
+    .navigation button:hover {
+      background: var(--surface-alt);
+    }
+
+    .navigation button.active {
+      background: #ededfb;
+      color: var(--primary-dark);
+    }
+
+    .sidebar-user {
+      margin-top: auto;
+      padding: 18px 8px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .sidebar-user strong,
+    .sidebar-user span {
+      display: block;
+    }
+
+    .sidebar-user span {
+      margin: 2px 0 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .main {
+      min-width: 0;
+      padding: 34px clamp(20px, 4vw, 48px);
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    h1,
+    h2,
+    h3 {
+      line-height: 1.2;
+    }
+
+    .page-header h1 {
+      margin: 0 0 5px;
+      font-size: clamp(24px, 3vw, 32px);
+    }
+
+    .page-header p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .program-card h3 {
+      margin: 0 0 5px;
+      font-size: 18px;
+    }
+
+    .program-card .primary-button,
+    .program-card .secondary-button {
+      width: 100%;
+      margin-top: 14px;
+    }
+
+    .progress {
+      height: 7px;
+      margin: 12px 0 7px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: var(--border);
+    }
+
+    .progress i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--accent);
+    }
+
+    .row {
+      display: flex;
+      align-items: end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .row > div {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .attendance-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 8px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      margin-bottom: 8px;
+    }
+
+    .attendance-row input {
+      width: 20px;
+      min-height: 20px;
+      height: 20px;
+    }
+
+    .success {
+      color: var(--success);
+    }
+
+    .danger {
+      color: var(--danger);
+    }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      z-index: 20;
+      transform: translate(-50%, 20px);
+      max-width: calc(100% - 32px);
+      padding: 11px 16px;
+      border-radius: 9px;
+      background: var(--text);
+      color: #fff;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s ease;
+    }
+
+    #toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    @media (max-width: 760px) {
+      .app-shell {
+        display: block;
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: block;
+        padding: 10px 12px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .sidebar-brand,
+      .sidebar-user {
+        display: none;
+      }
+
+      .navigation {
+        display: flex;
+        overflow-x: auto;
+      }
+
+      .navigation button {
+        width: auto;
+        white-space: nowrap;
+      }
+
+      .main {
+        padding: 24px 16px;
+      }
+
+      .login-card {
+        padding: 28px 22px;
+      }
+    }
+  </style>
 </head>
 <body>
-<div id="app"></div><div id="toast" role="status"></div>
-<footer id="foot"></footer>
-<script>
-const KEY='lt-mvp-1',ROL={student:'Estudiante',teacher:'Educador',admin:'Personal administrativo'};
-const SEED=()=>({users:[
-{id:'a1',email:'admin@lucytejada.co',pw:'admin123',role:'admin',name:'Marcela Ortiz'},
-{id:'e1',email:'educador@lucytejada.co',pw:'edu123',role:'teacher',name:'Carlos Ríos'},
-{id:'s1',email:'estudiante@lucytejada.co',pw:'est123',role:'student',name:'Ana Gómez'},
-{id:'s2',email:'luis@lucytejada.co',pw:'x',role:'student',name:'Luis Marín'},
-{id:'s3',email:'marta@lucytejada.co',pw:'x',role:'student',name:'Marta Soto'},
-{id:'s4',email:'pedro@lucytejada.co',pw:'x',role:'student',name:'Pedro Vélez'}],
-progs:[['Dibujo',20],['Pintura',15],['Escultura',12],['Cerámica',18],['Fotografía',10],['Grabado',16],['Artes plásticas infantiles',14]].map((p,i)=>({id:'p'+(i+1),name:p[0],cupo:p[1],teacher:'e1'})),
-enr:[{u:'s2',p:'p1'},{u:'s3',p:'p1'},{u:'s4',p:'p1'},{u:'s2',p:'p2'},{u:'s3',p:'p5'}],att:{},log:[]});
-let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S)S=SEED();
-let me=null,tab='',selP='',msg='',fails={},simRes='';
-const DEF={student:'cat',teacher:'att',admin:'prog'};
-const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const today=()=>new Date().toLocaleDateString('en-CA');
-function audit(a,u=me){S.log.unshift({t:new Date().toLocaleString('es-CO'),u:u?u.name:'Anónimo',r:u?ROL[u.role]:'—',a});S.log=S.log.slice(0,300);save()}
-function toast(t){const e=$('#toast');e.textContent=t;e.className='on';clearTimeout(toast.h);toast.h=setTimeout(()=>e.className='',2200)}
-function need(r){if(!me||me.role!==r){audit('Acceso denegado a una acción de '+ROL[r]);toast('Acceso denegado para tu rol');return false}return true}
-const cnt=p=>S.enr.filter(e=>e.p===p).length;
-const bar=(n,m)=>`<div class="bar"><i style="width:${Math.min(100,n/m*100)}%"></i></div>`;
-function login(ev){ev.preventDefault();const em=$('#em').value.trim().toLowerCase(),pw=$('#pw').value,f=fails[em]||{n:0,until:0};
-if(Date.now()<f.until){msg='Cuenta bloqueada por intentos fallidos. Espera 30 segundos.';return draw()}
-const u=S.users.find(x=>x.email===em&&x.pw===pw);
-if(!u){f.n++;if(f.n>=3){f.until=Date.now()+30000;f.n=0;audit('Cuenta bloqueada por intentos fallidos: '+em,null);msg='Tres intentos fallidos. Cuenta bloqueada 30 segundos.'}else{audit('Ingreso fallido: '+em,null);msg='Correo o contraseña incorrectos.'}fails[em]=f;return draw()}
-fails[em]={n:0,until:0};me=u;msg='';tab=DEF[u.role];selP='';audit('Inicio de sesión');draw()}
-function fill(e,p){$('#em').value=e;$('#pw').value=p}
-function logout(){audit('Cierre de sesión');me=null;draw()}
-function go(t){tab=t;draw()}
-function enroll(p){if(!need('student'))return;const pr=S.progs.find(x=>x.id===p);
-if(S.enr.some(e=>e.u===me.id&&e.p===p))return toast('Ya estás inscrito');
-if(cnt(p)>=pr.cupo)return toast('Sin cupos disponibles');
-S.enr.push({u:me.id,p});audit('Inscripción en '+pr.name);toast('Inscripción confirmada en '+pr.name);draw()}
-function saveAtt(){if(!need('teacher'))return;const k=selP+'|'+today(),r={};
-S.enr.filter(e=>e.p===selP).forEach(e=>{r[e.u]=$('#a_'+e.u).checked});S.att[k]=r;
-audit('Asistencia registrada: '+S.progs.find(x=>x.id===selP).name+' ('+today()+')');toast('Asistencia guardada');draw()}
-function addProg(){if(!need('admin'))return;const n=$('#pn').value.trim(),c=parseInt($('#pc').value,10);
-if(!n||!(c>0))return toast('Escribe un nombre y un cupo mayor que 0');
-S.progs.push({id:'p'+Date.now(),name:n,cupo:c,teacher:'e1'});audit('Programa creado: '+n+' (cupo '+c+')');toast('Programa creado');draw()}
-function sim(){if(!need('admin'))return;const p=S.progs.find(x=>x.id===$('#sp').value),t0=performance.now(),tmp=S.enr.filter(e=>e.p===p.id).length;
-let ok=0,n=tmp;for(let i=0;i<200;i++){if(n<p.cupo){n++;ok++}}
-simRes=`<b>${esc(p.name)}</b>: de 200 solicitudes se aceptaron <b class="ok">${ok}</b> y se rechazaron <b class="ko">${200-ok}</b>. Ocupación final ${n}/${p.cupo}, sin sobreventa. Tiempo ${(performance.now()-t0).toFixed(2)} ms.`;
-audit('Simulación de 200 matrículas en '+p.name);draw()}
-function copyRep(){const t='Programa\tMatriculados\tCupo\n'+S.progs.map(p=>[p.name,cnt(p.id),p.cupo].join('\t')).join('\n');
-try{navigator.clipboard.writeText(t).then(()=>toast('Reporte copiado'),()=>toast('No se pudo copiar'))}catch(e){toast('No se pudo copiar')}}
-function reset(){if(confirm('Se borrarán los datos de ejemplo guardados en este navegador. ¿Continuar?')){S=SEED();save();me=null;draw()}}
-const nm=id=>(S.users.find(u=>u.id===id)||{name:id}).name;
-function vLogin(){return `<div class="login card"><h1>Ingreso al portal</h1><p class="mu">Centro Lucy Tejada · Versión de demostración</p>
-<form onsubmit="login(event)"><label for="em">Correo</label><input id="em" type="email" autocomplete="username" required>
-<label for="pw">Contraseña</label><input id="pw" type="password" autocomplete="current-password" required>
-<p class="err" role="alert">${esc(msg)}</p><button class="b" type="submit" style="width:100%">Ingresar</button></form>
-<p class="mu" style="margin-top:18px">Cuentas de prueba (clic para rellenar):</p>
-<div class="demo"><button class="g" onclick="fill('estudiante@lucytejada.co','est123')">Estudiante</button><button class="g" onclick="fill('educador@lucytejada.co','edu123')">Educador</button><button class="g" onclick="fill('admin@lucytejada.co','admin123')">Administrativo</button></div></div>`}
-function vCat(){return `<h1>Programas formativos</h1><p class="mu">Elige un programa. El sistema asigna el cupo y evita duplicados.</p><div class="grid">`+S.progs.map(p=>{const n=cnt(p.id),mine=S.enr.some(e=>e.u===me.id&&e.p===p.id),full=n>=p.cupo;
-return `<div class="card"><h3>${esc(p.name)}</h3><div class="mu">Educador: ${esc(nm(p.teacher))}</div>${bar(n,p.cupo)}<div class="mu">${n} de ${p.cupo} cupos ocupados</div>
-<button class="b" style="margin-top:12px" onclick="enroll('${p.id}')" ${mine||full?'disabled':''}>${mine?'Inscrito':full?'Sin cupos':'Inscribirme'}</button></div>`}).join('')+`</div>`}
-function vMine(){const m=S.enr.filter(e=>e.u===me.id);return `<h1>Mis inscripciones y asistencia</h1>`+(m.length?`<div class="tw"><table><tr><th>Programa</th><th>Clases registradas</th><th>Asistencias</th></tr>`+m.map(e=>{const ks=Object.keys(S.att).filter(k=>k.startsWith(e.p+'|')&&me.id in S.att[k]),pr=ks.filter(k=>S.att[k][me.id]).length;
-return `<tr><td>${esc(S.progs.find(p=>p.id===e.p).name)}</td><td>${ks.length}</td><td>${pr}${ks.length?' ('+Math.round(pr/ks.length*100)+'%)':''}</td></tr>`}).join('')+`</table></div>`:`<p class="mu">Aún no tienes inscripciones. Ve a Programas para inscribirte.</p>`)}
-function vAtt(){const ps=S.progs.filter(p=>p.teacher===me.id);if(!selP||!ps.some(p=>p.id===selP))selP=ps[0]?ps[0].id:'';
-const st=S.enr.filter(e=>e.p===selP),sv=S.att[selP+'|'+today()]||{};
-return `<h1>Toma de asistencia</h1><div class="row"><div><label for="ps">Programa</label><select id="ps" onchange="selP=this.value;draw()">${ps.map(p=>`<option value="${p.id}" ${p.id===selP?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div><div><label>Fecha</label><input value="${today()}" disabled></div></div>
-<h2>Estudiantes inscritos (${st.length})</h2>`+(st.length?st.map(e=>`<label class="ck" style="margin:0;color:var(--tx);font-size:16px"><input type="checkbox" id="a_${e.u}" ${sv[e.u]===false?'':'checked'}>${esc(nm(e.u))}</label>`).join('')+`<p><button class="b" onclick="saveAtt()">Guardar asistencia</button></p>`:`<p class="mu">Este programa aún no tiene estudiantes inscritos.</p>`)}
-function vProg(){const tot=S.enr.length,cup=S.progs.reduce((a,p)=>a+p.cupo,0);
-return `<h1>Programas y reporte de matrícula</h1><p class="mu">${tot} matriculados de ${cup} cupos en ${S.progs.length} programas.</p><div class="tw"><table><tr><th>Programa</th><th>Matriculados</th><th>Cupo</th><th style="width:30%">Ocupación</th></tr>`+S.progs.map(p=>`<tr><td>${esc(p.name)}</td><td>${cnt(p.id)}</td><td>${p.cupo}</td><td>${bar(cnt(p.id),p.cupo)}</td></tr>`).join('')+`</table></div>
-<p><button class="g" onclick="copyRep()">Copiar reporte</button></p><h2>Crear programa</h2><div class="row"><div><label for="pn">Nombre</label><input id="pn"></div><div><label for="pc">Cupo</label><input id="pc" type="number" min="1" value="15"></div><div><button class="b" onclick="addProg()">Crear programa</button></div></div>`}
-function vSim(){return `<h1>Prueba de cupos con 200 solicitudes</h1><p class="mu">Simula 200 estudiantes pidiendo cupo al mismo tiempo y comprueba que nunca se supera el límite. Es una simulación local de la regla; la prueba de carga real se hace contra el servidor.</p>
-<div class="row"><div><label for="sp">Programa</label><select id="sp">${S.progs.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div><div><button class="b" onclick="sim()">Simular 200 matrículas</button></div></div><div class="card" style="margin-top:16px">${simRes||'<span class="mu">Sin resultados todavía.</span>'}</div>`}
-function vLog(){return `<h1>Registro de auditoría</h1><p class="mu">Solo lectura: ningún rol puede editar ni borrar estos eventos. La IP de origen se captura en la versión con servidor.</p><div class="tw"><table><tr><th>Fecha y hora</th><th>Usuario</th><th>Rol</th><th>Evento</th></tr>`+S.log.slice(0,100).map(l=>`<tr><td>${esc(l.t)}</td><td>${esc(l.u)}</td><td>${esc(l.r)}</td><td>${esc(l.a)}</td></tr>`).join('')+`</table></div>`}
-const TABS={student:[['cat','Programas',vCat],['mine','Mis inscripciones',vMine]],teacher:[['att','Asistencia',vAtt]],admin:[['prog','Programas y reporte',vProg],['sim','Prueba de cupos',vSim],['log','Auditoría',vLog]]};
-function draw(){
-if(!me){$('#app').innerHTML=vLogin()}else{const T=TABS[me.role],cur=T.find(t=>t[0]===tab)||T[0];
-$('#app').innerHTML=`<div class="top"><span class="brand">Lucy Tejada<small>Portal del Centro</small></span><span class="who">${esc(me.name)} · ${ROL[me.role]}</span><button class="g" onclick="logout()">Cerrar sesión</button></div>
-<main><nav>${T.map(t=>`<button class="${t[0]===cur[0]?'on':''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('')}</nav>${cur[2]()}</main>`}
-$('#foot').innerHTML='MVP de demostración: los datos viven solo en este navegador. <button onclick="reset()">Restablecer datos de ejemplo</button>'}
-draw();
-</script>
+  <div id="app"></div>
+  <div id="toast" role="status"></div>
+
+  <script>
+    const STORAGE_KEY = "lt-portal";
+    const ROLE_NAMES = {
+      student: "Estudiante",
+      teacher: "Educador",
+      admin: "Administrativo"
+    };
+
+    const seed = () => ({
+      users: [
+        { id: "a1", email: "admin@lucytejada.co", pw: "admin123", role: "admin", name: "Marcela Ortiz" },
+        { id: "e1", email: "educador@lucytejada.co", pw: "edu123", role: "teacher", name: "Carlos Ríos" },
+        { id: "s1", email: "estudiante@lucytejada.co", pw: "est123", role: "student", name: "Ana Gómez" },
+        { id: "s2", email: "luis@lucytejada.co", pw: "x", role: "student", name: "Luis Marín" },
+        { id: "s3", email: "marta@lucytejada.co", pw: "x", role: "student", name: "Marta Soto" },
+        { id: "s4", email: "pedro@lucytejada.co", pw: "x", role: "student", name: "Pedro Vélez" }
+      ],
+      programs: [
+        ["Dibujo", 20],
+        ["Pintura", 15],
+        ["Escultura", 12],
+        ["Cerámica", 18],
+        ["Fotografía", 10],
+        ["Grabado", 16],
+        ["Artes plásticas infantiles", 14]
+      ].map((item, index) => ({
+        id: "p" + (index + 1),
+        name: item[0],
+        capacity: item[1],
+        teacher: "e1"
+      })),
+      enrollments: [
+        { u: "s2", p: "p1" },
+        { u: "s3", p: "p1" },
+        { u: "s4", p: "p1" },
+        { u: "s2", p: "p2" },
+        { u: "s3", p: "p5" }
+      ],
+      attendance: {},
+      log: []
+    });
+
+    let state;
+    try {
+      state = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    } catch (error) {
+      state = null;
+    }
+    if (!state) state = seed();
+
+    let currentUser = null;
+    let activeTab = "";
+    let selectedProgram = "";
+    let loginMessage = "";
+    const failedAttempts = {};
+    const defaultTabs = {
+      student: "catalog",
+      teacher: "attendance",
+      admin: "programs"
+    };
+
+    const escapeHtml = value =>
+      String(value).replace(/[&<>"]/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;"
+      })[character]);
+
+    const save = () => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (error) {
+        showToast("No fue posible guardar los cambios");
+      }
+    };
+
+    const today = () => new Date().toLocaleDateString("en-CA");
+
+    function audit(action, user = currentUser) {
+      state.log.unshift({
+        time: new Date().toLocaleString("es-CO"),
+        user: user ? user.name : "Anónimo",
+        role: user ? ROLE_NAMES[user.role] : "—",
+        action
+      });
+      state.log = state.log.slice(0, 300);
+      save();
+    }
+
+    function showToast(message) {
+      const toast = document.querySelector("#toast");
+      toast.textContent = message;
+      toast.className = "show";
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.className = "", 2200);
+    }
+
+    function requireRole(role) {
+      if (!currentUser || currentUser.role !== role) {
+        showToast("No tienes permisos para realizar esta acción");
+        return false;
+      }
+      return true;
+    }
+
+    function countEnrollments(programId) {
+      return state.enrollments.filter(item => item.p === programId).length;
+    }
+
+    function userName(userId) {
+      const user = state.users.find(item => item.id === userId);
+      return user ? user.name : userId;
+    }
+
+    function progressBar(current, maximum) {
+      const percentage = maximum > 0
+        ? Math.min(100, current / maximum * 100)
+        : 0;
+      return `
+        <div class="progress" aria-label="${current} de ${maximum}">
+          <i style="width:${percentage}%"></i>
+        </div>
+      `;
+    }
+
+    function login(event) {
+      event.preventDefault();
+      const email = document.querySelector("#email").value.trim().toLowerCase();
+      const password = document.querySelector("#password").value;
+      const failed = failedAttempts[email] || { count: 0, until: 0 };
+
+      if (Date.now() < failed.until) {
+        loginMessage = "El acceso está temporalmente bloqueado. Inténtalo nuevamente en unos minutos.";
+        draw();
+        return;
+      }
+
+      const user = state.users.find(item =>
+        item.email === email && item.pw === password
+      );
+
+      if (!user) {
+        failed.count += 1;
+        if (failed.count >= 3) {
+          failed.until = Date.now() + 30000;
+          failed.count = 0;
+          audit("Cuenta bloqueada temporalmente por intentos fallidos", null);
+          loginMessage = "Acceso bloqueado temporalmente por intentos fallidos.";
+        } else {
+          audit("Intento de ingreso fallido: " + email, null);
+          loginMessage = "Correo o contraseña incorrectos.";
+        }
+        failedAttempts[email] = failed;
+        draw();
+        return;
+      }
+
+      failedAttempts[email] = { count: 0, until: 0 };
+      currentUser = user;
+      loginMessage = "";
+      activeTab = defaultTabs[user.role];
+      selectedProgram = "";
+      audit("Inicio de sesión");
+      draw();
+    }
+
+    function logout() {
+      audit("Cierre de sesión");
+      currentUser = null;
+      draw();
+    }
+
+    function go(tab) {
+      activeTab = tab;
+      draw();
+    }
+
+    function enroll(programId) {
+      if (!requireRole("student")) return;
+
+      const program = state.programs.find(item => item.id === programId);
+      const alreadyEnrolled = state.enrollments.some(item =>
+        item.u === currentUser.id && item.p === programId
+      );
+
+      if (alreadyEnrolled) {
+        showToast("Ya tienes una inscripción en este programa");
+        return;
+      }
+
+      if (countEnrollments(programId) >= program.capacity) {
+        showToast("Este programa no tiene cupos disponibles");
+        return;
+      }
+
+      state.enrollments.push({ u: currentUser.id, p: programId });
+      audit("Inscripción en " + program.name);
+      showToast("Inscripción registrada");
+      draw();
+    }
+
+    function saveAttendance() {
+      if (!requireRole("teacher")) return;
+
+      const key = selectedProgram + "|" + today();
+      const records = {};
+
+      state.enrollments
+        .filter(item => item.p === selectedProgram)
+        .forEach(item => {
+          records[item.u] = document.querySelector("#attendance_" + item.u).checked;
+        });
+
+      state.attendance[key] = records;
+      const program = state.programs.find(item => item.id === selectedProgram);
+      audit("Asistencia registrada: " + program.name + " (" + today() + ")");
+      showToast("Asistencia guardada");
+      draw();
+    }
+
+    function addProgram() {
+      if (!requireRole("admin")) return;
+
+      const name = document.querySelector("#programName").value.trim();
+      const capacity = parseInt(document.querySelector("#programCapacity").value, 10);
+
+      if (!name || !(capacity > 0)) {
+        showToast("Completa el nombre y un cupo válido");
+        return;
+      }
+
+      state.programs.push({
+        id: "p" + Date.now(),
+        name,
+        capacity,
+        teacher: "e1"
+      });
+      audit("Programa creado: " + name);
+      showToast("Programa creado");
+      draw();
+    }
+
+    function copyReport() {
+      const report = "Programa\tMatriculados\tCupo\n" +
+        state.programs.map(program =>
+          [program.name, countEnrollments(program.id), program.capacity].join("\t")
+        ).join("\n");
+
+      navigator.clipboard.writeText(report).then(
+        () => showToast("Reporte copiado"),
+        () => showToast("No fue posible copiar el reporte")
+      );
+    }
+
+    function loginView() {
+      return `
+        <main class="login-shell">
+          <section class="login-card" aria-labelledby="login-title">
+            <div class="brand-mark" aria-hidden="true">LT</div>
+            <h1 id="login-title">Portal del Centro</h1>
+            <p class="subtitle">Centro Cultural Lucy Tejada</p>
+            <form onsubmit="login(event)">
+              <label class="field">
+                <span>Correo institucional</span>
+                <input id="email" type="email" autocomplete="username" required>
+              </label>
+              <label class="field">
+                <span>Contraseña</span>
+                <input id="password" type="password" autocomplete="current-password" required>
+              </label>
+              <p class="error" role="alert">${escapeHtml(loginMessage)}</p>
+              <button class="primary-button" type="submit">Ingresar</button>
+            </form>
+          </section>
+        </main>
+      `;
+    }
+
+    function catalogView() {
+      return `
+        <div class="page-header">
+          <div>
+            <h1>Programas formativos</h1>
+            <p>Consulta la disponibilidad y administra tus inscripciones.</p>
+          </div>
+        </div>
+        <div class="grid">
+          ${state.programs.map(program => {
+            const enrolledCount = countEnrollments(program.id);
+            const isEnrolled = state.enrollments.some(item =>
+              item.u === currentUser.id && item.p === program.id
+            );
+            const isFull = enrolledCount >= program.capacity;
+
+            return `
+              <article class="card program-card">
+                <h3>${escapeHtml(program.name)}</h3>
+                <p class="muted">Educador: ${escapeHtml(userName(program.teacher))}</p>
+                ${progressBar(enrolledCount, program.capacity)}
+                <p class="muted">${enrolledCount} de ${program.capacity} cupos ocupados</p>
+                <button
+                  class="${isEnrolled || isFull ? "secondary-button" : "primary-button"}"
+                  onclick="enroll('${program.id}')"
+                  ${isEnrolled || isFull ? "disabled" : ""}
+                >
+                  ${isEnrolled ? "Inscrito" : isFull ? "Sin cupos" : "Inscribirme"}
+                </button>
+              </article>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function enrollmentsView() {
+      const enrollments = state.enrollments.filter(item => item.u === currentUser.id);
+
+      if (!enrollments.length) {
+        return `
+          <div class="page-header">
+            <div>
+              <h1>Mis inscripciones</h1>
+              <p>Aún no tienes inscripciones registradas.</p>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="page-header">
+          <div>
+            <h1>Mis inscripciones</h1>
+            <p>Consulta tus programas y el registro de asistencia.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Programa</th>
+                <th>Clases registradas</th>
+                <th>Asistencias</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${enrollments.map(enrollment => {
+                const program = state.programs.find(item => item.id === enrollment.p);
+                const keys = Object.keys(state.attendance).filter(key =>
+                  key.startsWith(enrollment.p + "|") &&
+                  currentUser.id in state.attendance[key]
+                );
+                const attended = keys.filter(key => state.attendance[key][currentUser.id]).length;
+                const percentage = keys.length
+                  ? Math.round(attended / keys.length * 100)
+                  : null;
+
+                return `
+                  <tr>
+                    <td>${escapeHtml(program.name)}</td>
+                    <td>${keys.length}</td>
+                    <td>${attended}${percentage === null ? "" : " (" + percentage + "%)"}</td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function attendanceView() {
+      const programs = state.programs.filter(program =>
+        program.teacher === currentUser.id
+      );
+
+      if (!selectedProgram || !programs.some(program => program.id === selectedProgram)) {
+        selectedProgram = programs[0] ? programs[0].id : "";
+      }
+
+      const students = state.enrollments.filter(item => item.p === selectedProgram);
+      const savedAttendance = state.attendance[selectedProgram + "|" + today()] || {};
+
+      return `
+        <div class="page-header">
+          <div>
+            <h1>Registro de asistencia</h1>
+            <p>Selecciona el programa y registra la asistencia del día.</p>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label class="field">
+              <span>Programa</span>
+              <select onchange="selectedProgram=this.value;draw()">
+                ${programs.map(program => `
+                  <option value="${program.id}" ${program.id === selectedProgram ? "selected" : ""}>
+                    ${escapeHtml(program.name)}
+                  </option>
+                `).join("")}
+              </select>
+            </label>
+          </div>
+          <div>
+            <label class="field">
+              <span>Fecha</span>
+              <input value="${today()}" disabled>
+            </label>
+          </div>
+        </div>
+        <h2>Estudiantes inscritos (${students.length})</h2>
+        ${students.length ? `
+          ${students.map(item => `
+            <label class="attendance-row" for="attendance_${item.u}">
+              <input
+                type="checkbox"
+                id="attendance_${item.u}"
+                ${savedAttendance[item.u] === false ? "" : "checked"}
+              >
+              ${escapeHtml(userName(item.u))}
+            </label>
+          `).join("")}
+          <button class="primary-button" onclick="saveAttendance()">Guardar asistencia</button>
+        ` : `
+          <p class="muted">Este programa no tiene estudiantes inscritos.</p>
+        `}
+      `;
+    }
+
+    function programsView() {
+      const totalEnrollments = state.enrollments.length;
+      const totalCapacity = state.programs.reduce(
+        (total, program) => total + program.capacity,
+        0
+      );
+
+      return `
+        <div class="page-header">
+          <div>
+            <h1>Programas y matrícula</h1>
+            <p>${totalEnrollments} inscripciones de ${totalCapacity} cupos disponibles.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Programa</th>
+                <th>Matriculados</th>
+                <th>Cupo</th>
+                <th style="width:30%">Ocupación</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${state.programs.map(program => `
+                <tr>
+                  <td>${escapeHtml(program.name)}</td>
+                  <td>${countEnrollments(program.id)}</td>
+                  <td>${program.capacity}</td>
+                  <td>${progressBar(countEnrollments(program.id), program.capacity)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+        <p><button class="secondary-button" onclick="copyReport()">Copiar reporte</button></p>
+
+        <h2>Crear programa</h2>
+        <div class="row">
+          <div>
+            <label class="field">
+              <span>Nombre</span>
+              <input id="programName">
+            </label>
+          </div>
+          <div>
+            <label class="field">
+              <span>Cupo</span>
+              <input id="programCapacity" type="number" min="1" value="15">
+            </label>
+          </div>
+          <div>
+            <button class="primary-button" onclick="addProgram()">Crear programa</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function auditView() {
+      return `
+        <div class="page-header">
+          <div>
+            <h1>Registro de actividad</h1>
+            <p>Historial de accesos y acciones realizadas en el portal.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha y hora</th>
+                <th>Usuario</th>
+                <th>Rol</th>
+                <th>Evento</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${state.log.slice(0, 100).map(entry => `
+                <tr>
+                  <td>${escapeHtml(entry.time)}</td>
+                  <td>${escapeHtml(entry.user)}</td>
+                  <td>${escapeHtml(entry.role)}</td>
+                  <td>${escapeHtml(entry.action)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    const tabs = {
+      student: [
+        ["catalog", "Programas", catalogView],
+        ["mine", "Mis inscripciones", enrollmentsView]
+      ],
+      teacher: [
+        ["attendance", "Asistencia", attendanceView]
+      ],
+      admin: [
+        ["programs", "Programas y matrícula", programsView],
+        ["log", "Registro de actividad", auditView]
+      ]
+    };
+
+    function draw() {
+      if (!currentUser) {
+        document.querySelector("#app").innerHTML = loginView();
+        return;
+      }
+
+      const currentTabs = tabs[currentUser.role];
+      const currentTab = currentTabs.find(tab => tab[0] === activeTab) || currentTabs[0];
+
+      document.querySelector("#app").innerHTML = `
+        <div class="app-shell">
+          <aside class="sidebar">
+            <div class="sidebar-brand">
+              <div class="brand-mark" aria-hidden="true">LT</div>
+              <div>
+                <strong>Lucy Tejada</strong>
+                <small>Portal del Centro</small>
+              </div>
+            </div>
+            <nav class="navigation" aria-label="Navegación principal">
+              ${currentTabs.map(tab => `
+                <button
+                  class="${tab[0] === currentTab[0] ? "active" : ""}"
+                  onclick="go('${tab[0]}')"
+                >
+                  ${tab[1]}
+                </button>
+              `).join("")}
+            </nav>
+            <div class="sidebar-user">
+              <strong>${escapeHtml(currentUser.name)}</strong>
+              <span>${ROLE_NAMES[currentUser.role]}</span>
+              <button class="ghost-button" onclick="logout()">Cerrar sesión</button>
+            </div>
+          </aside>
+          <main class="main">
+            ${currentTab[2]()}
+          </main>
+        </div>
+      `;
+    }
+
+    draw();
+  </script>
 </body>
 </html>
