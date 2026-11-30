@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Portal - Centro Lucy Tejada</title>
+  <meta name="theme-color" content="#34358b">
+  <title>Centro Cultural Lucy Tejada | Portal</title>
   <style>
     :root {
       --background: #f4f6fb;
-      --surface: #ffffff;
+      --surface: #fff;
       --surface-alt: #f8f9fd;
       --text: #20243a;
       --muted: #69718a;
@@ -17,247 +18,98 @@
       --accent: #ef9d32;
       --success: #17724f;
       --danger: #b3261e;
-      --shadow: 0 12px 34px rgba(43, 48, 82, 0.08);
+      --warning-bg: #fff7e8;
+      --warning-border: #efca7b;
+      --shadow: 0 12px 34px rgba(43, 48, 82, .08);
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
       min-height: 100vh;
       background: var(--background);
       color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      line-height: 1.5;
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
     }
 
-    button,
-    input,
-    select {
-      font: inherit;
-    }
-
-    button,
-    select {
-      cursor: pointer;
-    }
-
-    button:focus-visible,
-    input:focus-visible,
-    select:focus-visible {
-      outline: 3px solid rgba(239, 157, 50, 0.55);
+    button, input, select, textarea { font: inherit; }
+    button, select { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible,
+    textarea:focus-visible, a:focus-visible {
+      outline: 3px solid rgba(239, 157, 50, .55);
       outline-offset: 2px;
     }
 
-    .login-shell {
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 24px;
+    .prototype-notice {
+      padding: 10px 20px;
+      background: var(--warning-bg);
+      border-bottom: 1px solid var(--warning-border);
+      color: #604813;
+      font-size: 13px;
+      text-align: center;
     }
 
-    .login-card {
-      width: min(100%, 420px);
-      padding: 36px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      box-shadow: var(--shadow);
-    }
-
-    .brand-mark {
-      width: 52px;
-      height: 52px;
-      display: grid;
-      place-items: center;
-      margin-bottom: 20px;
-      border-radius: 14px;
-      background: var(--primary);
-      color: #fff;
-      font-family: Georgia, serif;
-      font-size: 25px;
-      font-style: italic;
-    }
-
-    .login-card h1 {
-      margin: 0 0 6px;
-      font-size: 28px;
-    }
-
-    .subtitle,
-    .muted {
-      color: var(--muted);
-    }
-
-    .subtitle {
-      margin: 0 0 26px;
-    }
-
-    .field {
-      display: block;
-      margin-bottom: 16px;
-    }
-
-    .field span {
-      display: block;
-      margin-bottom: 7px;
-      font-size: 14px;
-      font-weight: 650;
-    }
-
-    input,
-    select {
-      width: 100%;
-      min-height: 44px;
-      padding: 9px 12px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      background: var(--surface);
-      color: var(--text);
-    }
-
-    input:disabled {
-      color: var(--muted);
-      background: var(--surface-alt);
-    }
-
-    .primary-button,
-    .secondary-button,
-    .ghost-button {
-      min-height: 42px;
-      padding: 9px 14px;
-      border-radius: 9px;
-      font-weight: 700;
-    }
-
-    .primary-button {
-      border: 1px solid var(--primary);
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .primary-button:hover {
-      border-color: var(--primary-dark);
-      background: var(--primary-dark);
-    }
-
-    .primary-button:disabled {
-      opacity: 0.48;
-      cursor: not-allowed;
-    }
-
-    .secondary-button {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-    }
-
-    .ghost-button {
-      border: 0;
-      background: transparent;
-      color: var(--primary);
-    }
-
-    .login-card .primary-button {
-      width: 100%;
-      margin-top: 4px;
-    }
-
-    .error {
-      min-height: 21px;
-      margin: 10px 0;
-      color: var(--danger);
-      font-size: 14px;
-    }
-
-    .app-shell {
-      min-height: 100vh;
-      display: grid;
-      grid-template-columns: 240px 1fr;
-    }
-
-    .sidebar {
+    .site-header {
       display: flex;
-      flex-direction: column;
-      padding: 24px 18px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 14px clamp(16px, 4vw, 48px);
       background: var(--surface);
-      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
     }
 
-    .sidebar-brand {
+    .brand {
       display: flex;
       align-items: center;
       gap: 11px;
-      margin: 0 8px 28px;
+      min-width: max-content;
     }
 
-    .sidebar-brand .brand-mark {
-      width: 42px;
-      height: 42px;
-      flex: 0 0 auto;
-      margin: 0;
-      border-radius: 11px;
-      font-size: 20px;
-    }
-
-    .sidebar-brand strong,
-    .sidebar-brand small {
-      display: block;
-    }
-
-    .sidebar-brand small {
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .navigation {
+    .brand-mark {
+      width: 43px;
+      height: 43px;
       display: grid;
-      gap: 5px;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--primary);
+      color: white;
+      font: italic 700 20px Georgia, serif;
     }
 
-    .navigation button {
-      width: 100%;
-      min-height: 44px;
-      padding: 9px 12px;
+    .brand strong, .brand small { display: block; }
+    .brand small { color: var(--muted); font-size: 12px; }
+
+    .site-nav {
+      display: flex;
+      justify-content: flex-end;
+      gap: 4px;
+      overflow-x: auto;
+    }
+
+    .site-nav button {
+      min-height: 40px;
+      padding: 8px 11px;
       border: 0;
-      border-radius: 9px;
+      border-radius: 8px;
       background: transparent;
       color: var(--text);
-      text-align: left;
+      white-space: nowrap;
+      font-size: 14px;
       font-weight: 650;
     }
 
-    .navigation button:hover {
-      background: var(--surface-alt);
-    }
-
-    .navigation button.active {
+    .site-nav button:hover, .site-nav button.active {
       background: #ededfb;
       color: var(--primary-dark);
     }
 
-    .sidebar-user {
-      margin-top: auto;
-      padding: 18px 8px 0;
-      border-top: 1px solid var(--border);
-    }
-
-    .sidebar-user strong,
-    .sidebar-user span {
-      display: block;
-    }
-
-    .sidebar-user span {
-      margin: 2px 0 10px;
-      color: var(--muted);
-      font-size: 13px;
-    }
-
     .main {
-      min-width: 0;
-      padding: 34px clamp(20px, 4vw, 48px);
+      width: min(1240px, 100%);
+      min-height: calc(100vh - 144px);
+      margin: 0 auto;
+      padding: 30px clamp(16px, 4vw, 44px) 56px;
     }
 
     .page-header {
@@ -268,771 +120,1142 @@
       margin-bottom: 24px;
     }
 
-    h1,
-    h2,
-    h3 {
-      line-height: 1.2;
-    }
-
-    .page-header h1 {
-      margin: 0 0 5px;
-      font-size: clamp(24px, 3vw, 32px);
-    }
-
-    .page-header p {
-      margin: 0;
-      color: var(--muted);
-    }
-
-    .grid {
+    h1, h2, h3 { line-height: 1.2; }
+    h1 { margin: 0 0 7px; font-size: clamp(25px, 3vw, 34px); }
+    h2 { margin: 26px 0 12px; font-size: 21px; }
+    h3 { margin: 0 0 8px; font-size: 18px; }
+    p { margin-top: 0; }
+    .muted { color: var(--muted); }
+    .small { font-size: 13px; }
+    .hero {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 16px;
+      grid-template-columns: minmax(0, 1.4fr) minmax(230px, .6fr);
+      gap: 28px;
+      align-items: center;
+      margin-bottom: 30px;
+      padding: clamp(24px, 5vw, 48px);
+      border-radius: 18px;
+      background: linear-gradient(125deg, #34358b, #5c5ec5);
+      color: white;
     }
+    .hero h1 { max-width: 720px; font-size: clamp(30px, 5vw, 48px); }
+    .hero p { max-width: 700px; margin-bottom: 18px; color: #eff0ff; }
+    .hero-aside {
+      padding: 20px;
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 14px;
+      background: rgba(255,255,255,.1);
+    }
+    .hero-aside strong { display: block; font-size: 23px; }
 
-    .card {
-      background: var(--surface);
+    .card, .stat-card {
+      padding: 18px;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 18px;
+      background: var(--surface);
     }
-
-    .program-card h3 {
-      margin: 0 0 5px;
-      font-size: 18px;
+    .card + .card { margin-top: 14px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 15px;
     }
-
-    .program-card .primary-button,
-    .program-card .secondary-button {
-      width: 100%;
-      margin-top: 14px;
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
     }
-
-    .progress {
-      height: 7px;
-      margin: 12px 0 7px;
-      overflow: hidden;
+    .stat-card strong { display: block; margin-top: 5px; font-size: 26px; }
+    .stat-card span { color: var(--muted); font-size: 13px; }
+    .program-card { display: flex; flex-direction: column; }
+    .program-card .spacer { flex: 1; }
+    .program-card .button { width: 100%; margin-top: 12px; }
+    .tag {
+      display: inline-block;
+      padding: 3px 9px;
       border-radius: 99px;
-      background: var(--border);
+      background: #ededfb;
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .tag.success { background: #e6f4ed; color: var(--success); }
+    .tag.warning { background: #fff0d3; color: #805300; }
+    .tag.danger { background: #fce9e7; color: var(--danger); }
+
+    .button {
+      min-height: 42px;
+      padding: 9px 14px;
+      border: 1px solid var(--primary);
+      border-radius: 9px;
+      background: var(--primary);
+      color: white;
+      font-weight: 700;
+    }
+    .button:hover { background: var(--primary-dark); }
+    .button:disabled { opacity: .48; cursor: not-allowed; }
+    .button.secondary {
+      border-color: var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .button.secondary:hover { background: var(--surface-alt); }
+    .button.link {
+      border-color: transparent;
+      background: transparent;
+      color: var(--primary);
+    }
+    .button.danger {
+      border-color: var(--danger);
+      background: var(--danger);
     }
 
-    .progress i {
-      display: block;
-      height: 100%;
-      border-radius: inherit;
-      background: var(--accent);
+    .field { display: block; margin-bottom: 14px; }
+    .field span { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 650; }
+    input, select, textarea {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
     }
-
+    textarea { min-height: 80px; resize: vertical; }
+    input[type="checkbox"], input[type="radio"] { width: 18px; min-height: 18px; height: 18px; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 14px;
+    }
+    .field.full { grid-column: 1 / -1; }
+    .checkline {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 12px 0 18px;
+    }
+    .checkline input { flex: 0 0 auto; margin-top: 3px; }
+    .checkline label { font-size: 14px; }
     .row {
       display: flex;
       align-items: end;
       gap: 12px;
       flex-wrap: wrap;
     }
-
-    .row > div {
-      flex: 1;
-      min-width: 180px;
+    .row > * { flex: 1; min-width: 170px; }
+    .toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .toolbar > * { flex: 1; min-width: 145px; }
+    .notice {
+      margin: 16px 0;
+      padding: 13px 15px;
+      border: 1px solid var(--warning-border);
+      border-radius: 9px;
+      background: var(--warning-bg);
+      color: #604813;
+      font-size: 14px;
     }
-
+    .notice.info {
+      border-color: #c9cdef;
+      background: #f0f1ff;
+      color: #34358b;
+    }
+    .notice.success {
+      border-color: #a7d7bd;
+      background: #edf8f1;
+      color: #175f43;
+    }
+    .progress {
+      height: 8px;
+      margin: 9px 0;
+      overflow: hidden;
+      border-radius: 99px;
+      background: var(--border);
+    }
+    .progress i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
     .table-wrap {
-      overflow-x: auto;
-      background: var(--surface);
+      overflow: auto;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 11px;
+      background: var(--surface);
     }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--surface-alt); color: var(--muted); font-size: 12px; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .table-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+    .chart-list { display: grid; gap: 11px; }
+    .chart-row {
+      display: grid;
+      grid-template-columns: minmax(115px, 1fr) minmax(120px, 3fr) 42px;
+      gap: 10px;
+      align-items: center;
+      font-size: 13px;
     }
-
-    th,
-    td {
-      padding: 12px 14px;
+    .chart-track { height: 10px; overflow: hidden; border-radius: 99px; background: var(--border); }
+    .chart-track i { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
+    .tabs {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      margin: 0 0 18px;
+    }
+    .tabs button {
+      min-height: 38px;
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      white-space: nowrap;
+    }
+    .tabs button.active { border-color: var(--primary); background: var(--primary); color: white; }
+    .attendance-record {
+      display: grid;
+      grid-template-columns: minmax(130px, 1fr) minmax(150px, 1fr) minmax(150px, 2fr);
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
       border-bottom: 1px solid var(--border);
-      text-align: left;
     }
-
-    tr:last-child td {
-      border-bottom: 0;
-    }
-
-    th {
+    .attendance-record:last-child { border-bottom: 0; }
+    .attendance-record select, .attendance-record input { min-height: 38px; }
+    .role-switch { max-width: 320px; }
+    footer {
+      padding: 20px;
+      border-top: 1px solid var(--border);
       color: var(--muted);
       font-size: 13px;
-      font-weight: 750;
+      text-align: center;
     }
-
-    .attendance-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-height: 48px;
-      padding: 8px 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      margin-bottom: 8px;
-    }
-
-    .attendance-row input {
-      width: 20px;
-      min-height: 20px;
-      height: 20px;
-    }
-
-    .success {
-      color: var(--success);
-    }
-
-    .danger {
-      color: var(--danger);
-    }
-
     #toast {
       position: fixed;
-      left: 50%;
-      bottom: 24px;
       z-index: 20;
-      transform: translate(-50%, 20px);
+      left: 50%;
+      bottom: 22px;
+      transform: translate(-50%, 18px);
       max-width: calc(100% - 32px);
       padding: 11px 16px;
       border-radius: 9px;
       background: var(--text);
-      color: #fff;
+      color: white;
       opacity: 0;
       pointer-events: none;
-      transition: 0.2s ease;
+      transition: .2s ease;
     }
-
-    #toast.show {
-      transform: translate(-50%, 0);
-      opacity: 1;
+    #toast.show { transform: translate(-50%, 0); opacity: 1; }
+    @media (max-width: 850px) {
+      .site-header { align-items: flex-start; flex-direction: column; gap: 10px; }
+      .site-nav { justify-content: flex-start; width: 100%; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-aside { max-width: 360px; }
     }
-
-    @media (max-width: 760px) {
-      .app-shell {
-        display: block;
-      }
-
-      .sidebar {
-        position: sticky;
-        top: 0;
-        z-index: 10;
-        display: block;
-        padding: 10px 12px;
-        border-right: 0;
-        border-bottom: 1px solid var(--border);
-      }
-
-      .sidebar-brand,
-      .sidebar-user {
-        display: none;
-      }
-
-      .navigation {
-        display: flex;
-        overflow-x: auto;
-      }
-
-      .navigation button {
-        width: auto;
-        white-space: nowrap;
-      }
-
-      .main {
-        padding: 24px 16px;
-      }
-
-      .login-card {
-        padding: 28px 22px;
-      }
+    @media (max-width: 600px) {
+      .main { padding-top: 22px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .attendance-record { grid-template-columns: 1fr; gap: 4px; }
+      .chart-row { grid-template-columns: minmax(90px, 1fr) minmax(70px, 2fr) 32px; }
+      .page-header { flex-direction: column; }
     }
   </style>
 </head>
 <body>
-  <div id="app"></div>
-  <div id="toast" role="status"></div>
+  <div class="prototype-notice">
+    Prototipo de una sola página: usa datos de prueba guardados en este navegador. No ingreses información personal real.
+    Cupos entre dispositivos, cuentas seguras, correo, MFA, IP y reportes PDF/Excel requieren un servidor.
+  </div>
+  <header class="site-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">LT</div>
+      <div><strong>Centro Cultural Lucy Tejada</strong><small>Portal institucional</small></div>
+    </div>
+    <nav id="navigation" class="site-nav" aria-label="Navegación principal"></nav>
+  </header>
+  <main id="app" class="main"></main>
+  <footer>
+    La información de este prototipo es local y puede restablecerse al borrar los datos del navegador.
+  </footer>
+  <div id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const STORAGE_KEY = "lt-portal";
-    const ROLE_NAMES = {
+    "use strict";
+
+    const STORAGE_KEY = "lucy-tejada-portal-prototype-v2";
+    const PROGRAM_NAMES = [
+      "Laboratorio de Artes Visuales",
+      "Danza",
+      "Teatro",
+      "Cuerdas Pulsadas",
+      "Cuerdas Sinfónicas",
+      "Banda Músico Marcial",
+      "Coros"
+    ];
+    const COMMUNES = [
+      "Río Otún", "Centro", "Villa Santana", "El Oso",
+      "Cuba", "San Joaquín", "Boston", "Consota"
+    ];
+    const NEIGHBORHOODS = [
+      "Alamos", "Centro", "El Poblado", "La Rivera", "Cuba",
+      "San Joaquín", "Boston", "Samaria", "Villa del Prado"
+    ];
+    const ROLE_LABELS = {
       student: "Estudiante",
-      teacher: "Educador",
+      educator: "Educador",
       admin: "Administrativo"
     };
 
-    const seed = () => ({
-      users: [
-        { id: "a1", email: "admin@lucytejada.co", pw: "admin123", role: "admin", name: "Marcela Ortiz" },
-        { id: "e1", email: "educador@lucytejada.co", pw: "edu123", role: "teacher", name: "Carlos Ríos" },
-        { id: "s1", email: "estudiante@lucytejada.co", pw: "est123", role: "student", name: "Ana Gómez" },
-        { id: "s2", email: "luis@lucytejada.co", pw: "x", role: "student", name: "Luis Marín" },
-        { id: "s3", email: "marta@lucytejada.co", pw: "x", role: "student", name: "Marta Soto" },
-        { id: "s4", email: "pedro@lucytejada.co", pw: "x", role: "student", name: "Pedro Vélez" }
-      ],
-      programs: [
-        ["Dibujo", 20],
-        ["Pintura", 15],
-        ["Escultura", 12],
-        ["Cerámica", 18],
-        ["Fotografía", 10],
-        ["Grabado", 16],
-        ["Artes plásticas infantiles", 14]
-      ].map((item, index) => ({
-        id: "p" + (index + 1),
-        name: item[0],
-        capacity: item[1],
-        teacher: "e1"
-      })),
-      enrollments: [
-        { u: "s2", p: "p1" },
-        { u: "s3", p: "p1" },
-        { u: "s4", p: "p1" },
-        { u: "s2", p: "p2" },
-        { u: "s3", p: "p5" }
-      ],
-      attendance: {},
-      log: []
-    });
-
-    let state;
-    try {
-      state = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    } catch (error) {
-      state = null;
-    }
-    if (!state) state = seed();
-
-    let currentUser = null;
-    let activeTab = "";
-    let selectedProgram = "";
-    let loginMessage = "";
-    const failedAttempts = {};
-    const defaultTabs = {
-      student: "catalog",
-      teacher: "attendance",
-      admin: "programs"
-    };
-
-    const escapeHtml = value =>
-      String(value).replace(/[&<>"]/g, character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;"
-      })[character]);
-
-    const save = () => {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (error) {
-        showToast("No fue posible guardar los cambios");
-      }
-    };
-
-    const today = () => new Date().toLocaleDateString("en-CA");
-
-    function audit(action, user = currentUser) {
-      state.log.unshift({
-        time: new Date().toLocaleString("es-CO"),
-        user: user ? user.name : "Anónimo",
-        role: user ? ROLE_NAMES[user.role] : "—",
-        action
+    function makeSeed() {
+      const teachers = [
+        "Educador/a Artes Visuales", "Educador/a Danza", "Educador/a Teatro",
+        "Educador/a Cuerdas Pulsadas", "Educador/a Cuerdas Sinfónicas",
+        "Educador/a Banda", "Educador/a Coros"
+      ];
+      const schedules = [
+        "Lunes y miércoles · 14:00–16:00",
+        "Martes y jueves · 15:00–17:00",
+        "Lunes y viernes · 16:00–18:00",
+        "Martes y sábado · 09:00–11:00",
+        "Miércoles y viernes · 14:00–16:00",
+        "Lunes y jueves · 17:00–19:00",
+        "Sábado · 10:00–12:00"
+      ];
+      const groups = PROGRAM_NAMES.map((name, index) => ({
+        id: "G" + String(index + 1).padStart(2, "0"),
+        program: name,
+        name: "Grupo " + String.fromCharCode(65 + index),
+        classroom: "Aula " + (index + 1),
+        schedule: schedules[index],
+        capacity: [20, 18, 16, 14, 18, 22, 24][index],
+        educator: teachers[index],
+        active: true
+      }));
+      const students = Array.from({ length: 14 }, (_, index) => ({
+        id: "local-student-" + (index + 1),
+        role: "student",
+        document: "PRUEBA-" + String(index + 1).padStart(3, "0"),
+        name: "Estudiante de prueba " + String(index + 1).padStart(2, "0"),
+        email: "estudiante" + (index + 1) + "@ejemplo.invalid",
+        phone: "0000000000",
+        gender: index % 2 ? "Femenino" : "Masculino",
+        birthDate: "200" + (index % 9) + "-05-15",
+        city: "Pereira",
+        commune: COMMUNES[index % COMMUNES.length],
+        neighborhood: NEIGHBORHOODS[index % NEIGHBORHOODS.length],
+        notifications: true
+      }));
+      const enrollments = students.map((student, index) => ({
+        id: "enrollment-" + (index + 1),
+        studentId: student.id,
+        groupId: groups[index % groups.length].id,
+        status: index === 13 ? "abandoned" : "active",
+        createdAt: new Date().toISOString()
+      }));
+      const today = new Date();
+      const dateOffset = days => {
+        const date = new Date(today);
+        date.setDate(date.getDate() - days);
+        return date.toISOString().slice(0, 10);
+      };
+      const attendance = [];
+      enrollments.filter(item => item.status === "active").forEach((enrollment, index) => {
+        [21, 14, 7].forEach((days, offset) => attendance.push({
+          groupId: enrollment.groupId,
+          studentId: enrollment.studentId,
+          date: dateOffset(days),
+          status: (index + offset) % 5 === 0 ? "Ausente" : "Presente",
+          observation: ""
+        }));
       });
-      state.log = state.log.slice(0, 300);
+      const evaluations = students.map((student, index) => ({
+        studentId: student.id,
+        groupId: groups[index % groups.length].id,
+        period: "Periodo actual",
+        indicator: "Participación y proceso",
+        level: ["En desarrollo", "Satisfactorio", "Avanzado"][index % 3],
+        observation: "Registro cualitativo de prueba."
+      }));
+      return {
+        programs: PROGRAM_NAMES.map(name => ({ name, active: true })),
+        groups, students, enrollments, attendance, evaluations,
+        audit: [], notices: []
+      };
+    }
+
+    let data;
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      data = saved ? JSON.parse(saved) : makeSeed();
+      if (!data || !Array.isArray(data.groups) || !Array.isArray(data.students)) {
+        data = makeSeed();
+      }
+    } catch (error) {
+      data = makeSeed();
+    }
+
+    let page = "home";
+    let studentId = "";
+    let educatorGroupId = "";
+    let adminSection = "management";
+    let dashboard = "enrollment";
+    let filters = { search: "", program: "", group: "", gender: "", city: "", commune: "", neighborhood: "" };
+
+    const app = document.querySelector("#app");
+    const navigation = document.querySelector("#navigation");
+    const esc = value => String(value ?? "").replace(/[&<>"']/g, character => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[character]);
+    const activeEnrollments = () => data.enrollments.filter(item => item.status === "active");
+    const groupById = id => data.groups.find(group => group.id === id);
+    const studentById = id => data.students.find(student => student.id === id);
+    const groupProgram = group => group ? group.program : "Grupo no disponible";
+    const groupStudents = groupId => activeEnrollments()
+      .filter(item => item.groupId === groupId)
+      .map(item => studentById(item.studentId))
+      .filter(Boolean);
+
+    function save() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (error) {
+        notify("No se pudieron guardar los cambios en este navegador.");
+      }
+    }
+
+    function recordAudit(action, actor = "Visitante público") {
+      data.audit.unshift({
+        time: new Date().toLocaleString("es-CO"),
+        actor,
+        action,
+        origin: "No disponible sin servidor"
+      });
+      data.audit = data.audit.slice(0, 500);
       save();
     }
 
-    function showToast(message) {
+    function notify(message) {
       const toast = document.querySelector("#toast");
       toast.textContent = message;
-      toast.className = "show";
-      clearTimeout(showToast.timer);
-      showToast.timer = setTimeout(() => toast.className = "", 2200);
+      toast.classList.add("show");
+      clearTimeout(notify.timer);
+      notify.timer = setTimeout(() => toast.classList.remove("show"), 2600);
     }
 
-    function requireRole(role) {
-      if (!currentUser || currentUser.role !== role) {
-        showToast("No tienes permisos para realizar esta acción");
-        return false;
-      }
-      return true;
+    function navigate(nextPage) {
+      page = nextPage;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function countEnrollments(programId) {
-      return state.enrollments.filter(item => item.p === programId).length;
+    function navButton(id, label) {
+      return `<button class="${page === id ? "active" : ""}" onclick="navigate('${id}')">${label}</button>`;
     }
 
-    function userName(userId) {
-      const user = state.users.find(item => item.id === userId);
-      return user ? user.name : userId;
+    function renderNavigation() {
+      navigation.innerHTML = [
+        navButton("home", "Inicio"),
+        navButton("catalog", "Programas"),
+        navButton("register", "Inscripción"),
+        navButton("login", "Iniciar sesión"),
+        navButton("student", "Estudiante"),
+        navButton("educator", "Educador"),
+        navButton("admin", "Administración")
+      ].join("");
     }
 
-    function progressBar(current, maximum) {
-      const percentage = maximum > 0
-        ? Math.min(100, current / maximum * 100)
-        : 0;
+    function pageHeader(title, subtitle, extra = "") {
+      return `<div class="page-header"><div><h1>${title}</h1><p class="muted">${subtitle}</p></div>${extra}</div>`;
+    }
+
+    function groupCapacity(group) {
+      return Math.max(0, group.capacity - groupStudents(group.id).length);
+    }
+
+    function progress(current, maximum) {
+      const percentage = maximum > 0 ? Math.min(100, current / maximum * 100) : 0;
+      return `<div class="progress" role="img" aria-label="${current} de ${maximum} cupos ocupados"><i style="width:${percentage}%"></i></div>`;
+    }
+
+    function groupCard(group, includeAction = true) {
+      const enrolled = groupStudents(group.id).length;
       return `
-        <div class="progress" aria-label="${current} de ${maximum}">
-          <i style="width:${percentage}%"></i>
-        </div>
+        <article class="card program-card">
+          <div><span class="tag">${esc(group.name)}</span> <span class="tag">${esc(group.active ? "Activo" : "Inactivo")}</span></div>
+          <h3 style="margin-top:12px">${esc(group.program)}</h3>
+          <p class="muted small">
+            <strong>Horario:</strong> ${esc(group.schedule)}<br>
+            <strong>Aula:</strong> ${esc(group.classroom)}<br>
+            <strong>Educador:</strong> ${esc(group.educator)}
+          </p>
+          ${progress(enrolled, group.capacity)}
+          <p class="muted small">${groupCapacity(group)} cupos disponibles de ${group.capacity}</p>
+          <div class="spacer"></div>
+          ${includeAction ? `<button class="button" onclick="openRegistration('${group.id}')" ${groupCapacity(group) === 0 ? "disabled" : ""}>${groupCapacity(group) === 0 ? "Cupo completo" : "Inscribirme"}</button>` : ""}
+        </article>
       `;
     }
 
-    function login(event) {
-      event.preventDefault();
-      const email = document.querySelector("#email").value.trim().toLowerCase();
-      const password = document.querySelector("#password").value;
-      const failed = failedAttempts[email] || { count: 0, until: 0 };
-
-      if (Date.now() < failed.until) {
-        loginMessage = "El acceso está temporalmente bloqueado. Inténtalo nuevamente en unos minutos.";
-        draw();
-        return;
-      }
-
-      const user = state.users.find(item =>
-        item.email === email && item.pw === password
-      );
-
-      if (!user) {
-        failed.count += 1;
-        if (failed.count >= 3) {
-          failed.until = Date.now() + 30000;
-          failed.count = 0;
-          audit("Cuenta bloqueada temporalmente por intentos fallidos", null);
-          loginMessage = "Acceso bloqueado temporalmente por intentos fallidos.";
-        } else {
-          audit("Intento de ingreso fallido: " + email, null);
-          loginMessage = "Correo o contraseña incorrectos.";
-        }
-        failedAttempts[email] = failed;
-        draw();
-        return;
-      }
-
-      failedAttempts[email] = { count: 0, until: 0 };
-      currentUser = user;
-      loginMessage = "";
-      activeTab = defaultTabs[user.role];
-      selectedProgram = "";
-      audit("Inicio de sesión");
-      draw();
-    }
-
-    function logout() {
-      audit("Cierre de sesión");
-      currentUser = null;
-      draw();
-    }
-
-    function go(tab) {
-      activeTab = tab;
-      draw();
-    }
-
-    function enroll(programId) {
-      if (!requireRole("student")) return;
-
-      const program = state.programs.find(item => item.id === programId);
-      const alreadyEnrolled = state.enrollments.some(item =>
-        item.u === currentUser.id && item.p === programId
-      );
-
-      if (alreadyEnrolled) {
-        showToast("Ya tienes una inscripción en este programa");
-        return;
-      }
-
-      if (countEnrollments(programId) >= program.capacity) {
-        showToast("Este programa no tiene cupos disponibles");
-        return;
-      }
-
-      state.enrollments.push({ u: currentUser.id, p: programId });
-      audit("Inscripción en " + program.name);
-      showToast("Inscripción registrada");
-      draw();
-    }
-
-    function saveAttendance() {
-      if (!requireRole("teacher")) return;
-
-      const key = selectedProgram + "|" + today();
-      const records = {};
-
-      state.enrollments
-        .filter(item => item.p === selectedProgram)
-        .forEach(item => {
-          records[item.u] = document.querySelector("#attendance_" + item.u).checked;
-        });
-
-      state.attendance[key] = records;
-      const program = state.programs.find(item => item.id === selectedProgram);
-      audit("Asistencia registrada: " + program.name + " (" + today() + ")");
-      showToast("Asistencia guardada");
-      draw();
-    }
-
-    function addProgram() {
-      if (!requireRole("admin")) return;
-
-      const name = document.querySelector("#programName").value.trim();
-      const capacity = parseInt(document.querySelector("#programCapacity").value, 10);
-
-      if (!name || !(capacity > 0)) {
-        showToast("Completa el nombre y un cupo válido");
-        return;
-      }
-
-      state.programs.push({
-        id: "p" + Date.now(),
-        name,
-        capacity,
-        teacher: "e1"
-      });
-      audit("Programa creado: " + name);
-      showToast("Programa creado");
-      draw();
-    }
-
-    function copyReport() {
-      const report = "Programa\tMatriculados\tCupo\n" +
-        state.programs.map(program =>
-          [program.name, countEnrollments(program.id), program.capacity].join("\t")
-        ).join("\n");
-
-      navigator.clipboard.writeText(report).then(
-        () => showToast("Reporte copiado"),
-        () => showToast("No fue posible copiar el reporte")
-      );
-    }
-
-    function loginView() {
+    function homeView() {
+      const seats = data.groups.reduce((total, group) => total + groupCapacity(group), 0);
       return `
-        <main class="login-shell">
-          <section class="login-card" aria-labelledby="login-title">
-            <div class="brand-mark" aria-hidden="true">LT</div>
-            <h1 id="login-title">Portal del Centro</h1>
-            <p class="subtitle">Centro Cultural Lucy Tejada</p>
-            <form onsubmit="login(event)">
-              <label class="field">
-                <span>Correo institucional</span>
-                <input id="email" type="email" autocomplete="username" required>
-              </label>
-              <label class="field">
-                <span>Contraseña</span>
-                <input id="password" type="password" autocomplete="current-password" required>
-              </label>
-              <p class="error" role="alert">${escapeHtml(loginMessage)}</p>
-              <button class="primary-button" type="submit">Ingresar</button>
-            </form>
-          </section>
-        </main>
+        <section class="hero">
+          <div>
+            <span class="tag">Pereira · Cultura y formación</span>
+            <h1>Un espacio para aprender, crear y compartir.</h1>
+            <p>El Centro Cultural Lucy Tejada promueve el acceso a la formación artística y cultural. Explora la oferta de programas y encuentra un grupo para ti.</p>
+            <button class="button" onclick="navigate('catalog')">Explorar programas</button>
+            <button class="button secondary" style="margin-left:6px" onclick="navigate('register')">Iniciar inscripción</button>
+          </div>
+          <div class="hero-aside">
+            <strong>${data.programs.filter(program => program.active).length} programas formativos</strong>
+            <span>Oferta cultural en diferentes disciplinas artísticas.</span>
+            <hr style="border:0;border-top:1px solid #ffffff55;margin:16px 0">
+            <strong>${seats} cupos disponibles</strong>
+            <span>Disponibilidad calculada con los datos locales de este navegador.</span>
+          </div>
+        </section>
+        <div class="page-header">
+          <div><h2 style="margin:0">Nuestra oferta</h2><p class="muted">Programas, grupos, horarios y disponibilidad.</p></div>
+          <button class="button secondary" onclick="navigate('catalog')">Ver todos</button>
+        </div>
+        <div class="grid">${data.groups.filter(group => group.active).slice(0, 3).map(group => groupCard(group)).join("")}</div>
+        <div class="notice info" style="margin-top:24px">
+          Este sitio es una versión de interfaz. Los horarios y cupos aquí mostrados son datos de prueba, no constituyen una matrícula oficial.
+        </div>
       `;
     }
 
     function catalogView() {
+      const groups = data.groups.filter(group => group.active);
       return `
-        <div class="page-header">
-          <div>
-            <h1>Programas formativos</h1>
-            <p>Consulta la disponibilidad y administra tus inscripciones.</p>
-          </div>
-        </div>
-        <div class="grid">
-          ${state.programs.map(program => {
-            const enrolledCount = countEnrollments(program.id);
-            const isEnrolled = state.enrollments.some(item =>
-              item.u === currentUser.id && item.p === program.id
-            );
-            const isFull = enrolledCount >= program.capacity;
-
-            return `
-              <article class="card program-card">
-                <h3>${escapeHtml(program.name)}</h3>
-                <p class="muted">Educador: ${escapeHtml(userName(program.teacher))}</p>
-                ${progressBar(enrolledCount, program.capacity)}
-                <p class="muted">${enrolledCount} de ${program.capacity} cupos ocupados</p>
-                <button
-                  class="${isEnrolled || isFull ? "secondary-button" : "primary-button"}"
-                  onclick="enroll('${program.id}')"
-                  ${isEnrolled || isFull ? "disabled" : ""}
-                >
-                  ${isEnrolled ? "Inscrito" : isFull ? "Sin cupos" : "Inscribirme"}
-                </button>
-              </article>
-            `;
-          }).join("")}
-        </div>
+        ${pageHeader("Programas formativos", "Consulta los grupos, horarios, aulas y cupos disponibles.")}
+        <div class="notice info">La disponibilidad se actualiza al inscribirse desde esta página y se guarda únicamente en el navegador actual.</div>
+        <div class="grid">${groups.map(group => groupCard(group)).join("") || '<p class="muted">No hay grupos activos.</p>'}</div>
       `;
     }
 
-    function enrollmentsView() {
-      const enrollments = state.enrollments.filter(item => item.u === currentUser.id);
-
-      if (!enrollments.length) {
-        return `
-          <div class="page-header">
-            <div>
-              <h1>Mis inscripciones</h1>
-              <p>Aún no tienes inscripciones registradas.</p>
-            </div>
-          </div>
-        `;
+    function openRegistration(groupId = "") {
+      navigate("register");
+      const select = document.querySelector("#registrationGroup");
+      if (select && groupId) {
+        select.value = groupId;
+        updateRegistrationAvailability();
       }
-
-      return `
-        <div class="page-header">
-          <div>
-            <h1>Mis inscripciones</h1>
-            <p>Consulta tus programas y el registro de asistencia.</p>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Programa</th>
-                <th>Clases registradas</th>
-                <th>Asistencias</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${enrollments.map(enrollment => {
-                const program = state.programs.find(item => item.id === enrollment.p);
-                const keys = Object.keys(state.attendance).filter(key =>
-                  key.startsWith(enrollment.p + "|") &&
-                  currentUser.id in state.attendance[key]
-                );
-                const attended = keys.filter(key => state.attendance[key][currentUser.id]).length;
-                const percentage = keys.length
-                  ? Math.round(attended / keys.length * 100)
-                  : null;
-
-                return `
-                  <tr>
-                    <td>${escapeHtml(program.name)}</td>
-                    <td>${keys.length}</td>
-                    <td>${attended}${percentage === null ? "" : " (" + percentage + "%)"}</td>
-                  </tr>
-                `;
-              }).join("")}
-            </tbody>
-          </table>
-        </div>
-      `;
     }
 
-    function attendanceView() {
-      const programs = state.programs.filter(program =>
-        program.teacher === currentUser.id
-      );
-
-      if (!selectedProgram || !programs.some(program => program.id === selectedProgram)) {
-        selectedProgram = programs[0] ? programs[0].id : "";
-      }
-
-      const students = state.enrollments.filter(item => item.p === selectedProgram);
-      const savedAttendance = state.attendance[selectedProgram + "|" + today()] || {};
-
+    function registrationView() {
+      const groups = data.groups.filter(group => group.active);
       return `
-        <div class="page-header">
-          <div>
-            <h1>Registro de asistencia</h1>
-            <p>Selecciona el programa y registra la asistencia del día.</p>
-          </div>
+        ${pageHeader("Formulario de inscripción", "Registra tus datos y selecciona un grupo con cupo disponible.")}
+        <div class="notice">
+          Prototipo: los datos se guardan en este navegador, no se envían a la institución. Usa datos ficticios. El envío automático de credenciales por correo no está conectado.
         </div>
-        <div class="row">
-          <div>
+        <form class="card" onsubmit="submitRegistration(event)">
+          <h2 style="margin-top:0">Datos personales</h2>
+          <div class="form-grid">
+            <label class="field"><span>Documento de identidad</span><input name="document" autocomplete="off" required maxlength="30"></label>
+            <label class="field"><span>Nombre completo</span><input name="name" autocomplete="name" required maxlength="100"></label>
+            <label class="field"><span>Correo electrónico</span><input name="email" type="email" autocomplete="email" required maxlength="120"></label>
+            <label class="field"><span>Teléfono</span><input name="phone" type="tel" autocomplete="tel" required maxlength="30"></label>
             <label class="field">
-              <span>Programa</span>
-              <select onchange="selectedProgram=this.value;draw()">
-                ${programs.map(program => `
-                  <option value="${program.id}" ${program.id === selectedProgram ? "selected" : ""}>
-                    ${escapeHtml(program.name)}
-                  </option>
-                `).join("")}
+              <span>Género</span>
+              <select name="gender" required>
+                <option value="">Selecciona una opción</option>
+                <option>Femenino</option><option>Masculino</option><option>No binario</option><option>Prefiero no decirlo</option>
               </select>
             </label>
-          </div>
-          <div>
+            <label class="field"><span>Fecha de nacimiento</span><input name="birthDate" type="date" required></label>
+            <label class="field"><span>Ciudad</span><input name="city" value="Pereira" required maxlength="60"></label>
             <label class="field">
-              <span>Fecha</span>
-              <input value="${today()}" disabled>
+              <span>Comuna</span>
+              <select name="commune" required>
+                <option value="">Selecciona una comuna</option>${COMMUNES.map(name => `<option>${esc(name)}</option>`).join("")}
+              </select>
+            </label>
+            <label class="field"><span>Barrio</span><input name="neighborhood" required maxlength="80"></label>
+            <label class="field">
+              <span>Grupo</span>
+              <select id="registrationGroup" name="groupId" required onchange="updateRegistrationAvailability()">
+                <option value="">Selecciona un grupo</option>
+                ${groups.map(group => `<option value="${esc(group.id)}">${esc(group.program)} · ${esc(group.name)} · ${groupCapacity(group)} cupos</option>`).join("")}
+              </select>
+              <span id="registrationAvailability" class="muted small"></span>
             </label>
           </div>
-        </div>
-        <h2>Estudiantes inscritos (${students.length})</h2>
-        ${students.length ? `
-          ${students.map(item => `
-            <label class="attendance-row" for="attendance_${item.u}">
-              <input
-                type="checkbox"
-                id="attendance_${item.u}"
-                ${savedAttendance[item.u] === false ? "" : "checked"}
-              >
-              ${escapeHtml(userName(item.u))}
-            </label>
-          `).join("")}
-          <button class="primary-button" onclick="saveAttendance()">Guardar asistencia</button>
-        ` : `
-          <p class="muted">Este programa no tiene estudiantes inscritos.</p>
-        `}
+          <div class="checkline">
+            <input id="privacyConsent" name="privacyConsent" type="checkbox" required>
+            <label for="privacyConsent">Acepto la <a href="#privacy" onclick="showPrivacy(event)">Política de Privacidad y el tratamiento de datos personales conforme a la Ley 1581 de 2012 (Habeas Data).</a> Entiendo que en este prototipo los datos quedan en el navegador.</label>
+          </div>
+          <button class="button" type="submit">Guardar inscripción local</button>
+        </form>
       `;
     }
 
-    function programsView() {
-      const totalEnrollments = state.enrollments.length;
-      const totalCapacity = state.programs.reduce(
-        (total, program) => total + program.capacity,
-        0
-      );
+    function updateRegistrationAvailability() {
+      const select = document.querySelector("#registrationGroup");
+      const output = document.querySelector("#registrationAvailability");
+      if (!select || !output) return;
+      const group = groupById(select.value);
+      output.textContent = group
+        ? `${groupCapacity(group)} cupos disponibles en este navegador.`
+        : "";
+    }
 
+    function showPrivacy(event) {
+      event.preventDefault();
+      alert("Aviso de prototipo: no existe una política institucional publicada en este archivo. La aceptación solo se registra localmente y no reemplaza el aviso de privacidad, la autorización ni las obligaciones legales de la institución.");
+    }
+
+    function submitRegistration(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const fields = new FormData(form);
+      const documentNumber = String(fields.get("document")).trim();
+      const email = String(fields.get("email")).trim().toLowerCase();
+      const group = groupById(String(fields.get("groupId")));
+
+      if (!group || !group.active) {
+        notify("Selecciona un grupo activo.");
+        return;
+      }
+      if (groupCapacity(group) < 1) {
+        notify("El grupo ya no tiene cupos disponibles.");
+        render();
+        return;
+      }
+      if (data.students.some(student =>
+        student.document.toLowerCase() === documentNumber.toLowerCase() ||
+        student.email.toLowerCase() === email
+      )) {
+        notify("Ya existe una inscripción local con ese documento o correo.");
+        return;
+      }
+
+      const student = {
+        id: "student-" + Date.now(),
+        role: "student",
+        document: documentNumber,
+        name: String(fields.get("name")).trim(),
+        email,
+        phone: String(fields.get("phone")).trim(),
+        gender: String(fields.get("gender")),
+        birthDate: String(fields.get("birthDate")),
+        city: String(fields.get("city")).trim(),
+        commune: String(fields.get("commune")),
+        neighborhood: String(fields.get("neighborhood")).trim(),
+        notifications: true,
+        privacyAccepted: true,
+        privacyAcceptedAt: new Date().toISOString()
+      };
+      data.students.push(student);
+      data.enrollments.push({
+        id: "enrollment-" + Date.now(),
+        studentId: student.id,
+        groupId: group.id,
+        status: "active",
+        createdAt: new Date().toISOString()
+      });
+      studentId = student.id;
+      recordAudit("Inscripción local en " + group.program, student.name);
+      notify("Inscripción guardada en este navegador. No se envió correo.");
+      page = "student";
+      render();
+    }
+
+    function loginView() {
       return `
-        <div class="page-header">
-          <div>
-            <h1>Programas y matrícula</h1>
-            <p>${totalEnrollments} inscripciones de ${totalCapacity} cupos disponibles.</p>
-          </div>
+        ${pageHeader("Iniciar sesión", "Acceso institucional unificado.")}
+        <div class="grid" style="grid-template-columns:minmax(0,520px) minmax(260px,1fr)">
+          <form class="card" onsubmit="blockedLogin(event)">
+            <label class="field"><span>Correo electrónico</span><input type="email" autocomplete="username" required></label>
+            <label class="field"><span>Contraseña</span><input type="password" autocomplete="current-password" required></label>
+            <button class="button" type="submit" disabled>Iniciar sesión no disponible</button>
+            <p class="muted small" style="margin:12px 0 0">La autenticación requiere un servidor seguro; este HTML no almacena ni valida contraseñas.</p>
+          </form>
+          <section class="card">
+            <h3>Funciones de acceso pendientes</h3>
+            <ul class="muted small">
+              <li>Validación segura de cuenta y contraseña.</li>
+              <li>Segundo factor de autenticación (MFA).</li>
+              <li>Cambio obligatorio de contraseña inicial.</li>
+              <li>Sesiones, recuperación de cuenta y control de permisos.</li>
+            </ul>
+            <p class="small">Las vistas de estudiante, educador y administración se pueden recorrer como interfaz de previsualización; no están protegidas por roles.</p>
+          </section>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Programa</th>
-                <th>Matriculados</th>
-                <th>Cupo</th>
-                <th style="width:30%">Ocupación</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${state.programs.map(program => `
-                <tr>
-                  <td>${escapeHtml(program.name)}</td>
-                  <td>${countEnrollments(program.id)}</td>
-                  <td>${program.capacity}</td>
-                  <td>${progressBar(countEnrollments(program.id), program.capacity)}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        </div>
-        <p><button class="secondary-button" onclick="copyReport()">Copiar reporte</button></p>
+      `;
+    }
 
-        <h2>Crear programa</h2>
-        <div class="row">
-          <div>
-            <label class="field">
-              <span>Nombre</span>
-              <input id="programName">
-            </label>
-          </div>
-          <div>
-            <label class="field">
-              <span>Cupo</span>
-              <input id="programCapacity" type="number" min="1" value="15">
-            </label>
-          </div>
-          <div>
-            <button class="primary-button" onclick="addProgram()">Crear programa</button>
-          </div>
+    function blockedLogin(event) {
+      event.preventDefault();
+      notify("El inicio de sesión real requiere el servicio institucional.");
+    }
+
+    function selectStudent() {
+      const students = data.students.filter(student =>
+        data.enrollments.some(enrollment => enrollment.studentId === student.id)
+      );
+      if (!studentId || !students.some(student => student.id === studentId)) {
+        studentId = students[0] ? students[0].id : "";
+      }
+      return `
+        <label class="field role-switch"><span>Estudiante para previsualizar</span>
+          <select onchange="studentId=this.value;render()">
+            ${students.map(student => `<option value="${esc(student.id)}" ${student.id === studentId ? "selected" : ""}>${esc(student.name)}</option>`).join("")}
+          </select>
+        </label>
+      `;
+    }
+
+    function attendanceStats(student) {
+      const entries = data.attendance.filter(item => item.studentId === student.id);
+      const attended = entries.filter(item => item.status === "Presente").length;
+      return { attended, total: entries.length, percentage: entries.length ? Math.round(attended / entries.length * 100) : 0 };
+    }
+
+    function studentView() {
+      const student = studentById(studentId);
+      const selector = selectStudent();
+      if (!student) return `${pageHeader("Panel académico", "No hay estudiantes registrados.")}${selector}<div class="notice">Puedes iniciar una inscripción desde el catálogo público.</div>`;
+      const enrollments = activeEnrollments().filter(item => item.studentId === student.id);
+      const evaluations = data.evaluations.filter(item => item.studentId === student.id);
+      return `
+        ${pageHeader("Panel académico", "Resumen de programas, asistencia y proceso formativo.")}
+        <div class="notice">Vista local de previsualización. El perfil seleccionado no corresponde a una cuenta autenticada.</div>
+        ${selector}
+        <div class="grid">
+          ${enrollments.map(enrollment => {
+            const group = groupById(enrollment.groupId);
+            const stats = attendanceStats(student);
+            return `<article class="card">
+              <span class="tag">${esc(group ? group.name : "Grupo")}</span>
+              <h3 style="margin-top:10px">${esc(groupProgram(group))}</h3>
+              <p class="muted small">Aula: ${esc(group ? group.classroom : "—")}<br>Horario: ${esc(group ? group.schedule : "—")}<br>Educador: ${esc(group ? group.educator : "—")}</p>
+              <strong>Asistencia acumulada: ${stats.percentage}%</strong>
+              ${progress(stats.percentage, 100)}
+              <span class="muted small">${stats.attended} asistencias de ${stats.total} registros</span>
+            </article>`;
+          }).join("") || '<div class="card muted">No hay matrículas activas para este perfil.</div>'}
         </div>
+        <h2>Boletín cualitativo</h2>
+        <div class="table-wrap"><table><thead><tr><th>Programa / grupo</th><th>Periodo</th><th>Indicador</th><th>Nivel</th><th>Observación</th></tr></thead><tbody>
+          ${evaluations.map(item => `<tr><td>${esc(groupProgram(groupById(item.groupId)))} · ${esc(groupById(item.groupId)?.name || "")}</td><td>${esc(item.period)}</td><td>${esc(item.indicator)}</td><td>${esc(item.level)}</td><td>${esc(item.observation)}</td></tr>`).join("") || '<tr><td colspan="5">Sin evaluaciones registradas.</td></tr>'}
+        </tbody></table></div>
+        <h2>Inscripción a otro curso</h2>
+        <div class="grid">${data.groups.filter(group => group.active && groupCapacity(group) > 0 && !activeEnrollments().some(item => item.studentId === student.id && item.groupId === group.id)).map(group => groupCard(group, false)).join("") || '<p class="muted">No hay otros grupos con cupo disponible.</p>'}</div>
+        <div class="table-actions">${data.groups.filter(group => group.active && groupCapacity(group) > 0 && !activeEnrollments().some(item => item.studentId === student.id && item.groupId === group.id)).map(group => `<button class="button secondary" onclick="enrollPreview('${esc(student.id)}','${esc(group.id)}')">Inscribir en ${esc(group.program)}</button>`).join("")}</div>
+        <h2>Mi perfil</h2>
+        <form class="card" onsubmit="saveProfile(event,'${esc(student.id)}')">
+          <div class="form-grid">
+            <label class="field"><span>Teléfono</span><input name="phone" value="${esc(student.phone)}" required></label>
+            <label class="field"><span>Correo</span><input name="email" type="email" value="${esc(student.email)}" required></label>
+            <label class="field"><span>Comuna</span><select name="commune">${COMMUNES.map(name => `<option ${student.commune === name ? "selected" : ""}>${esc(name)}</option>`).join("")}</select></label>
+            <label class="field"><span>Barrio</span><input name="neighborhood" value="${esc(student.neighborhood)}" required></label>
+          </div>
+          <label class="checkline"><input name="notifications" type="checkbox" ${student.notifications ? "checked" : ""}><span>Deseo recibir notificaciones sobre cambios de horario y fechas límite (preferencia local; el envío no está conectado).</span></label>
+          <button class="button" type="submit">Guardar cambios locales</button>
+        </form>
+      `;
+    }
+
+    function enrollPreview(id, groupId) {
+      const group = groupById(groupId);
+      if (!group || groupCapacity(group) < 1) return notify("No hay cupos disponibles.");
+      if (activeEnrollments().some(item => item.studentId === id && item.groupId === groupId)) {
+        return notify("El perfil ya está inscrito en este grupo.");
+      }
+      data.enrollments.push({ id: "enrollment-" + Date.now(), studentId: id, groupId, status: "active", createdAt: new Date().toISOString() });
+      recordAudit("Inscripción local a " + group.program, studentById(id)?.name || "Perfil de prueba");
+      notify("Inscripción local agregada.");
+      render();
+    }
+
+    function saveProfile(event, id) {
+      event.preventDefault();
+      const student = studentById(id);
+      const fields = new FormData(event.currentTarget);
+      student.phone = String(fields.get("phone")).trim();
+      student.email = String(fields.get("email")).trim().toLowerCase();
+      student.commune = String(fields.get("commune"));
+      student.neighborhood = String(fields.get("neighborhood")).trim();
+      student.notifications = fields.get("notifications") === "on";
+      recordAudit("Actualización local de perfil", student.name);
+      notify("Perfil actualizado en este navegador.");
+      render();
+    }
+
+    function educatorView() {
+      const groups = data.groups.filter(group => group.active);
+      if (!educatorGroupId || !groups.some(group => group.id === educatorGroupId)) {
+        educatorGroupId = groups[0]?.id || "";
+      }
+      const group = groupById(educatorGroupId);
+      const students = group ? groupStudents(group.id) : [];
+      return `
+        ${pageHeader("Gestión de grupos", "Grupos y estudiantes a cargo del educador seleccionado.")}
+        <div class="notice">Vista de previsualización: la asignación de educadores no está autenticada ni aislada entre cuentas.</div>
+        <label class="field role-switch"><span>Grupo asignado</span><select onchange="educatorGroupId=this.value;render()">${groups.map(item => `<option value="${esc(item.id)}" ${item.id === educatorGroupId ? "selected" : ""}>${esc(item.program)} · ${esc(item.name)} · ${esc(item.educator)}</option>`).join("")}</select></label>
+        ${group ? `<div class="stats"><div class="stat-card"><span>Estudiantes activos</span><strong>${students.length}</strong></div><div class="stat-card"><span>Programa</span><strong style="font-size:18px">${esc(group.program)}</strong></div><div class="stat-card"><span>Horario y aula</span><strong style="font-size:15px">${esc(group.schedule)} · ${esc(group.classroom)}</strong></div></div>` : ""}
+        <h2>Asistencia diaria</h2>
+        <form class="card" onsubmit="saveAttendance(event,'${esc(group?.id || "")}')">
+          <label class="field" style="max-width:250px"><span>Fecha de clase</span><input name="date" type="date" value="${new Date().toISOString().slice(0,10)}" required></label>
+          ${students.map(student => {
+            const existing = data.attendance.find(item => item.studentId === student.id && item.groupId === group.id && item.date === new Date().toISOString().slice(0,10));
+            return `<div class="attendance-record">
+              <strong>${esc(student.name)}</strong>
+              <select name="status_${esc(student.id)}">
+                ${["Presente", "Ausente", "Excusa"].map(status => `<option ${existing?.status === status ? "selected" : ""}>${status}</option>`).join("")}
+              </select>
+              <input name="observation_${esc(student.id)}" aria-label="Observaciones para ${esc(student.name)}" placeholder="Observaciones (opcional)" value="${esc(existing?.observation || "")}">
+            </div>`;
+          }).join("") || '<p class="muted">No hay estudiantes activos en este grupo.</p>'}
+          <div style="padding-top:14px"><button class="button" type="submit" ${students.length ? "" : "disabled"}>Guardar asistencia</button></div>
+        </form>
+        <h2>Evaluación cualitativa</h2>
+        <form class="card" onsubmit="saveEvaluation(event,'${esc(group?.id || "")}')">
+          <div class="form-grid">
+            <label class="field"><span>Estudiante</span><select name="studentId" required>${students.map(student => `<option value="${esc(student.id)}">${esc(student.name)}</option>`).join("")}</select></label>
+            <label class="field"><span>Periodo</span><input name="period" value="Periodo actual" required></label>
+            <label class="field"><span>Indicador institucional</span><select name="indicator"><option>Participación y proceso</option><option>Expresión y creatividad</option><option>Convivencia y trabajo colaborativo</option><option>Desarrollo técnico</option></select></label>
+            <label class="field"><span>Valoración</span><select name="level"><option>Inicial</option><option>En desarrollo</option><option>Satisfactorio</option><option>Avanzado</option></select></label>
+            <label class="field full"><span>Observación formativa</span><textarea name="observation" required maxlength="500"></textarea></label>
+          </div>
+          <button class="button" type="submit" ${students.length ? "" : "disabled"}>Guardar valoración local</button>
+        </form>
+      `;
+    }
+
+    function saveAttendance(event, groupId) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const fields = new FormData(form);
+      const date = String(fields.get("date"));
+      const students = groupStudents(groupId);
+      students.forEach(student => {
+        const status = String(fields.get("status_" + student.id));
+        const observation = String(fields.get("observation_" + student.id) || "").trim();
+        const existing = data.attendance.find(item => item.groupId === groupId && item.studentId === student.id && item.date === date);
+        if (existing) {
+          existing.status = status;
+          existing.observation = observation;
+        } else {
+          data.attendance.push({ groupId, studentId: student.id, date, status, observation });
+        }
+      });
+      recordAudit("Registro local de asistencia · " + (groupById(groupId)?.name || groupId), "Educador de previsualización");
+      notify("Asistencia guardada localmente.");
+      render();
+    }
+
+    function saveEvaluation(event, groupId) {
+      event.preventDefault();
+      const fields = new FormData(event.currentTarget);
+      data.evaluations.push({
+        studentId: String(fields.get("studentId")),
+        groupId,
+        period: String(fields.get("period")).trim(),
+        indicator: String(fields.get("indicator")),
+        level: String(fields.get("level")),
+        observation: String(fields.get("observation")).trim()
+      });
+      recordAudit("Valoración cualitativa local · " + (groupById(groupId)?.name || groupId), "Educador de previsualización");
+      notify("Valoración guardada localmente.");
+      render();
+    }
+
+    function adminView() {
+      const sections = [
+        ["management", "Programas y grupos"],
+        ["students", "Consulta de estudiantes"],
+        ["analytics", "Analítica"],
+        ["audit", "Auditoría"]
+      ];
+      return `
+        ${pageHeader("Administración y analítica", "Gestión local, consulta de registros y vistas de indicadores.")}
+        <div class="notice">Panel de previsualización sin control de acceso. Los cambios se guardan solo en este navegador y no son un registro institucional oficial.</div>
+        <div class="tabs">${sections.map(([key, label]) => `<button class="${adminSection === key ? "active" : ""}" onclick="adminSection='${key}';render()">${label}</button>`).join("")}</div>
+        ${adminSection === "management" ? managementView() : ""}
+        ${adminSection === "students" ? studentSearchView() : ""}
+        ${adminSection === "analytics" ? analyticsView() : ""}
+        ${adminSection === "audit" ? auditView() : ""}
+      `;
+    }
+
+    function managementView() {
+      return `
+        <div class="stats">
+          <div class="stat-card"><span>Programas formativos</span><strong>${data.programs.filter(program => program.active).length}</strong></div>
+          <div class="stat-card"><span>Grupos activos</span><strong>${data.groups.filter(group => group.active).length}</strong></div>
+          <div class="stat-card"><span>Matrículas activas</span><strong>${activeEnrollments().length}</strong></div>
+          <div class="stat-card"><span>Cupos disponibles</span><strong>${data.groups.reduce((total, group) => total + (group.active ? groupCapacity(group) : 0), 0)}</strong></div>
+        </div>
+        <h2>Grupos, horarios y cupos</h2>
+        <div class="table-wrap"><table><thead><tr><th>Programa</th><th>Grupo</th><th>Aula</th><th>Horario</th><th>Educador</th><th>Cupo</th><th>Disponibles</th><th>Estado</th></tr></thead><tbody>
+          ${data.groups.map(group => `<tr><td>${esc(group.program)}</td><td>${esc(group.name)}</td><td>${esc(group.classroom)}</td><td>${esc(group.schedule)}</td><td>${esc(group.educator)}</td><td>${group.capacity}</td><td>${groupCapacity(group)}</td><td><button class="button secondary" onclick="toggleGroup('${esc(group.id)}')">${group.active ? "Activo" : "Inactivo"} · cambiar</button></td></tr>`).join("")}
+        </tbody></table></div>
+        <h2>Crear grupo / programa</h2>
+        <form class="card" onsubmit="createGroup(event)">
+          <div class="form-grid">
+            <label class="field"><span>Programa</span><select name="program" required>${data.programs.map(program => `<option ${program.active ? "" : "disabled"}>${esc(program.name)}</option>`).join("")}<option value="__new__">+ Crear programa nuevo</option></select></label>
+            <label class="field"><span>Nombre del grupo</span><input name="groupName" placeholder="Grupo B" required></label>
+            <label class="field"><span>Aula asignada</span><input name="classroom" required></label>
+            <label class="field"><span>Horario</span><input name="schedule" placeholder="Días y horas" required></label>
+            <label class="field"><span>Educador asignado</span><input name="educator" required></label>
+            <label class="field"><span>Cupo máximo</span><input name="capacity" type="number" min="1" required></label>
+            <label class="field full" id="newProgramField" hidden><span>Nombre del nuevo programa</span><input name="newProgram"></label>
+          </div>
+          <button class="button" type="submit">Crear grupo</button>
+        </form>
+        <div class="table-actions">
+          <button class="button secondary" onclick="downloadReport('csv')">Descargar CSV de estudiantes</button>
+          <button class="button secondary" disabled title="Requiere servidor o librería de exportación">Excel (.xlsx) · No disponible</button>
+          <button class="button secondary" disabled title="Requiere servidor o librería de exportación">PDF · No disponible</button>
+        </div>
+      `;
+    }
+
+    function toggleGroup(id) {
+      const group = groupById(id);
+      if (!group) return;
+      group.active = !group.active;
+      recordAudit((group.active ? "Activación" : "Inactivación") + " local de grupo " + group.name, "Administración de previsualización");
+      render();
+    }
+
+    function createGroup(event) {
+      event.preventDefault();
+      const fields = new FormData(event.currentTarget);
+      let program = String(fields.get("program"));
+      const newName = String(fields.get("newProgram") || "").trim();
+      if (program === "__new__") {
+        if (!newName) return notify("Escribe el nombre del nuevo programa.");
+        program = newName;
+        if (!data.programs.some(item => item.name.toLowerCase() === program.toLowerCase())) {
+          data.programs.push({ name: program, active: true });
+        }
+      }
+      const capacity = Number(fields.get("capacity"));
+      if (!Number.isInteger(capacity) || capacity < 1) return notify("El cupo debe ser un entero mayor que cero.");
+      data.groups.push({
+        id: "G-" + Date.now(),
+        program,
+        name: String(fields.get("groupName")).trim(),
+        classroom: String(fields.get("classroom")).trim(),
+        schedule: String(fields.get("schedule")).trim(),
+        educator: String(fields.get("educator")).trim(),
+        capacity,
+        active: true
+      });
+      recordAudit("Creación local de grupo " + program, "Administración de previsualización");
+      notify("Grupo creado localmente.");
+      render();
+    }
+
+    function visibleStudents() {
+      const search = filters.search.trim().toLowerCase();
+      return data.students.filter(student => {
+        const enrollment = activeEnrollments().find(item => item.studentId === student.id);
+        const group = enrollment ? groupById(enrollment.groupId) : null;
+        const checks = [
+          !search || [student.name, student.document, student.email].some(value => value.toLowerCase().includes(search)),
+          !filters.program || group?.program === filters.program,
+          !filters.group || group?.id === filters.group,
+          !filters.gender || student.gender === filters.gender,
+          !filters.city || student.city.toLowerCase().includes(filters.city.toLowerCase()),
+          !filters.commune || student.commune === filters.commune,
+          !filters.neighborhood || student.neighborhood.toLowerCase().includes(filters.neighborhood.toLowerCase())
+        ];
+        return checks.every(Boolean);
+      });
+    }
+
+    function studentSearchView() {
+      const filtered = visibleStudents();
+      const programs = [...new Set(data.groups.map(group => group.program))];
+      return `
+        ${pageHeader("Consulta de estudiantes", "Busca y combina filtros académicos y demográficos.")}
+        <div class="card">
+          <div class="toolbar">
+            <input placeholder="Buscar nombre, documento o correo" value="${esc(filters.search)}" oninput="filters.search=this.value;renderPreservingFocus(this)">
+            <select onchange="filters.program=this.value;filters.group='';render()"><option value="">Todos los programas</option>${programs.map(program => `<option ${filters.program === program ? "selected" : ""}>${esc(program)}</option>`).join("")}</select>
+            <select onchange="filters.group=this.value;render()"><option value="">Todos los grupos</option>${data.groups.filter(group => !filters.program || group.program === filters.program).map(group => `<option value="${esc(group.id)}" ${filters.group === group.id ? "selected" : ""}>${esc(group.name)}</option>`).join("")}</select>
+            <select onchange="filters.gender=this.value;render()"><option value="">Todos los géneros</option>${["Femenino", "Masculino", "No binario", "Prefiero no decirlo"].map(value => `<option ${filters.gender === value ? "selected" : ""}>${value}</option>`).join("")}</select>
+            <input placeholder="Ciudad" value="${esc(filters.city)}" oninput="filters.city=this.value;renderPreservingFocus(this)">
+            <select onchange="filters.commune=this.value;render()"><option value="">Todas las comunas</option>${COMMUNES.map(value => `<option ${filters.commune === value ? "selected" : ""}>${esc(value)}</option>`).join("")}</select>
+            <input placeholder="Barrio" value="${esc(filters.neighborhood)}" oninput="filters.neighborhood=this.value;renderPreservingFocus(this)">
+          </div>
+          <p class="muted small">Resultados: ${filtered.length}</p>
+        </div>
+        <div class="table-actions">
+          <button class="button" onclick="downloadReport('csv')">Descargar CSV filtrado</button>
+          <button class="button secondary" disabled title="No se genera desde el HTML local">Descargar Excel (.xlsx) · No disponible</button>
+          <button class="button secondary" disabled title="No se genera desde el HTML local">Descargar PDF · No disponible</button>
+          <button class="button link" onclick="clearFilters()">Limpiar filtros</button>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Documento</th><th>Programa</th><th>Grupo</th><th>Género</th><th>Ciudad</th><th>Comuna</th><th>Barrio</th></tr></thead><tbody>
+          ${filtered.map(student => {
+            const enrollment = activeEnrollments().find(item => item.studentId === student.id);
+            const group = enrollment ? groupById(enrollment.groupId) : null;
+            return `<tr><td>${esc(student.name)}</td><td>${esc(student.document)}</td><td>${esc(groupProgram(group))}</td><td>${esc(group?.name || "—")}</td><td>${esc(student.gender)}</td><td>${esc(student.city)}</td><td>${esc(student.commune)}</td><td>${esc(student.neighborhood)}</td></tr>`;
+          }).join("") || '<tr><td colspan="8">No hay coincidencias con los filtros seleccionados.</td></tr>'}
+        </tbody></table></div>
+      `;
+    }
+
+    function renderPreservingFocus(input) {
+      const start = input.selectionStart;
+      const end = input.selectionEnd;
+      render();
+      const matching = [...document.querySelectorAll(".toolbar input")].find(element => element.placeholder === input.placeholder);
+      if (matching) {
+        matching.focus();
+        matching.setSelectionRange(start, end);
+      }
+    }
+
+    function clearFilters() {
+      filters = { search: "", program: "", group: "", gender: "", city: "", commune: "", neighborhood: "" };
+      render();
+    }
+
+    function downloadReport(format) {
+      if (format !== "csv") return notify("Este formato no está disponible en el prototipo.");
+      const rows = [["Nombre", "Documento", "Correo", "Teléfono", "Programa", "Grupo", "Género", "Ciudad", "Comuna", "Barrio"]];
+      visibleStudents().forEach(student => {
+        const enrollment = activeEnrollments().find(item => item.studentId === student.id);
+        const group = enrollment ? groupById(enrollment.groupId) : null;
+        rows.push([student.name, student.document, student.email, student.phone, groupProgram(group), group?.name || "", student.gender, student.city, student.commune, student.neighborhood]);
+      });
+      const csv = "\uFEFF" + rows.map(row => row.map(csvCell).join(",")).join("\r\n");
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "estudiantes-filtrados.csv";
+      link.click();
+      URL.revokeObjectURL(url);
+      recordAudit("Descarga local de reporte CSV", "Administración de previsualización");
+    }
+
+    function csvCell(value) {
+      return '"' + String(value ?? "").replace(/"/g, '""') + '"';
+    }
+
+    const DASHBOARDS = [
+      ["enrollment", "Matrícula"],
+      ["geographic", "Geográfico"],
+      ["attendance", "Asistencia"],
+      ["evaluations", "Evaluaciones"],
+      ["programs", "Programas"],
+      ["dropout", "Deserción"]
+    ];
+
+    function chart(title, entries) {
+      const max = Math.max(1, ...entries.map(entry => entry[1]));
+      return `<section class="card"><h3>${title}</h3><div class="chart-list">${entries.map(([label, value]) => `<div class="chart-row"><span>${esc(label)}</span><div class="chart-track"><i style="width:${Math.max(value ? 2 : 0, value / max * 100)}%"></i></div><strong>${esc(value)}</strong></div>`).join("") || '<span class="muted">Sin datos</span>'}</div></section>`;
+    }
+
+    function dashboardContent() {
+      const active = activeEnrollments();
+      if (dashboard === "enrollment") {
+        const byProgram = data.programs.map(program => [program.name, active.filter(item => groupProgram(groupById(item.groupId)) === program.name).length]);
+        const byGender = ["Femenino", "Masculino", "No binario", "Prefiero no decirlo"].map(gender => [gender, active.filter(item => studentById(item.studentId)?.gender === gender).length]);
+        return `<div class="grid">${chart("Inscritos por programa", byProgram)}${chart("Inscritos por género", byGender)}</div>`;
+      }
+      if (dashboard === "geographic") {
+        const byCommune = COMMUNES.map(commune => [commune, active.filter(item => studentById(item.studentId)?.commune === commune).length]).filter(item => item[1]);
+        const byNeighborhood = [...new Set(data.students.map(student => student.neighborhood))].map(neighborhood => [neighborhood, active.filter(item => studentById(item.studentId)?.neighborhood === neighborhood).length]).filter(item => item[1]);
+        return `<p class="muted small">Gráficos de barras agregados; no se incluye un mapa geográfico.</p><div class="grid">${chart("Estudiantes por comuna", byCommune)}${chart("Estudiantes por barrio", byNeighborhood)}</div>`;
+      }
+      if (dashboard === "attendance") {
+        const entries = data.attendance;
+        const attended = entries.filter(item => item.status === "Presente").length;
+        const percentage = entries.length ? Math.round(attended / entries.length * 100) : 0;
+        const monthly = {};
+        entries.forEach(item => {
+          const month = item.date.slice(0, 7);
+          monthly[month] ||= { present: 0, total: 0 };
+          monthly[month].total++;
+          if (item.status === "Presente") monthly[month].present++;
+        });
+        const trend = Object.entries(monthly).sort().slice(-6).map(([month, value]) => [month, value.total ? Math.round(value.present / value.total * 100) : 0]);
+        return `<div class="stats"><div class="stat-card"><span>Asistencia promedio registrada</span><strong>${percentage}%</strong></div><div class="stat-card"><span>Registros de asistencia</span><strong>${entries.length}</strong></div></div>${chart("Porcentaje de asistencia mensual", trend)}`;
+      }
+      if (dashboard === "evaluations") {
+        const levels = ["Inicial", "En desarrollo", "Satisfactorio", "Avanzado"].map(level => [level, data.evaluations.filter(item => item.level === level).length]);
+        const byGroup = data.groups.map(group => [group.name, data.evaluations.filter(item => item.groupId === group.id && item.level !== "Inicial").length]);
+        return `<div class="grid">${chart("Valoraciones por nivel", levels)}${chart("Desempeño cualitativo por grupo", byGroup)}</div>`;
+      }
+      if (dashboard === "programs") {
+        const occupancy = data.groups.map(group => [`${group.program} · ${group.name}`, groupStudents(group.id).length]);
+        const teachers = [...new Set(data.groups.map(group => group.educator))].map(educator => [educator, data.groups.filter(group => group.educator === educator && group.active).length]);
+        return `<div class="grid">${chart("Estudiantes matriculados por grupo", occupancy)}${chart("Grupos activos por educador", teachers)}</div>`;
+      }
+      const total = data.enrollments.length;
+      const abandoned = data.enrollments.filter(item => item.status === "abandoned").length;
+      const rate = total ? Math.round(abandoned / total * 100) : 0;
+      const risk = data.groups.map(group => {
+        const enrolled = data.enrollments.filter(item => item.groupId === group.id);
+        const dropRate = enrolled.length ? Math.round(enrolled.filter(item => item.status === "abandoned").length / enrolled.length * 100) : 0;
+        return [`${group.program} · ${group.name}`, dropRate];
+      });
+      return `<div class="stats"><div class="stat-card"><span>Tasa de abandono (datos disponibles)</span><strong>${rate}%</strong></div><div class="stat-card"><span>Retiros registrados</span><strong>${abandoned}</strong></div></div><div class="notice">El indicador usa estados locales de matrícula; no identifica riesgo real ni compara periodos lectivos históricos.</div>${chart("Abandono registrado por grupo (%)", risk)}`;
+    }
+
+    function analyticsView() {
+      return `
+        ${pageHeader("Inteligencia de negocio", "Seis tableros calculados con los registros locales del prototipo.")}
+        <div class="notice info">Las visualizaciones son agregados básicos del navegador; no son indicadores institucionales certificados.</div>
+        <div class="tabs">${DASHBOARDS.map(([key, label]) => `<button class="${dashboard === key ? "active" : ""}" onclick="dashboard='${key}';render()">${label}</button>`).join("")}</div>
+        ${dashboardContent()}
       `;
     }
 
     function auditView() {
       return `
-        <div class="page-header">
-          <div>
-            <h1>Registro de actividad</h1>
-            <p>Historial de accesos y acciones realizadas en el portal.</p>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Fecha y hora</th>
-                <th>Usuario</th>
-                <th>Rol</th>
-                <th>Evento</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${state.log.slice(0, 100).map(entry => `
-                <tr>
-                  <td>${escapeHtml(entry.time)}</td>
-                  <td>${escapeHtml(entry.user)}</td>
-                  <td>${escapeHtml(entry.role)}</td>
-                  <td>${escapeHtml(entry.action)}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        </div>
+        ${pageHeader("Registro de auditoría", "Consulta de eventos locales; esta vista no permite editar ni borrar desde la interfaz.")}
+        <div class="notice">El registro no es inmutable: se guarda en el navegador y puede alterarse o eliminarse desde el dispositivo. La IP de origen no está disponible en una página HTML local.</div>
+        <div class="table-wrap"><table><thead><tr><th>Fecha y hora</th><th>Usuario / actor</th><th>Acción</th><th>IP de origen</th></tr></thead><tbody>
+          ${data.audit.map(entry => `<tr><td>${esc(entry.time)}</td><td>${esc(entry.actor)}</td><td>${esc(entry.action)}</td><td>${esc(entry.origin)}</td></tr>`).join("") || '<tr><td colspan="4">Aún no hay eventos registrados.</td></tr>'}
+        </tbody></table></div>
       `;
     }
 
-    const tabs = {
-      student: [
-        ["catalog", "Programas", catalogView],
-        ["mine", "Mis inscripciones", enrollmentsView]
-      ],
-      teacher: [
-        ["attendance", "Asistencia", attendanceView]
-      ],
-      admin: [
-        ["programs", "Programas y matrícula", programsView],
-        ["log", "Registro de actividad", auditView]
-      ]
-    };
+    function render() {
+      renderNavigation();
+      const views = {
+        home: homeView,
+        catalog: catalogView,
+        register: registrationView,
+        login: loginView,
+        student: studentView,
+        educator: educatorView,
+        admin: adminView,
+        audit: auditView
+      };
+      app.innerHTML = (views[page] || homeView)();
 
-    function draw() {
-      if (!currentUser) {
-        document.querySelector("#app").innerHTML = loginView();
-        return;
+      const programSelect = document.querySelector('select[name="program"]');
+      const newProgramField = document.querySelector("#newProgramField");
+      if (programSelect && newProgramField) {
+        programSelect.addEventListener("change", () => {
+          newProgramField.hidden = programSelect.value !== "__new__";
+        });
       }
-
-      const currentTabs = tabs[currentUser.role];
-      const currentTab = currentTabs.find(tab => tab[0] === activeTab) || currentTabs[0];
-
-      document.querySelector("#app").innerHTML = `
-        <div class="app-shell">
-          <aside class="sidebar">
-            <div class="sidebar-brand">
-              <div class="brand-mark" aria-hidden="true">LT</div>
-              <div>
-                <strong>Lucy Tejada</strong>
-                <small>Portal del Centro</small>
-              </div>
-            </div>
-            <nav class="navigation" aria-label="Navegación principal">
-              ${currentTabs.map(tab => `
-                <button
-                  class="${tab[0] === currentTab[0] ? "active" : ""}"
-                  onclick="go('${tab[0]}')"
-                >
-                  ${tab[1]}
-                </button>
-              `).join("")}
-            </nav>
-            <div class="sidebar-user">
-              <strong>${escapeHtml(currentUser.name)}</strong>
-              <span>${ROLE_NAMES[currentUser.role]}</span>
-              <button class="ghost-button" onclick="logout()">Cerrar sesión</button>
-            </div>
-          </aside>
-          <main class="main">
-            ${currentTab[2]()}
-          </main>
-        </div>
-      `;
     }
 
-    draw();
+    window.addEventListener("storage", event => {
+      if (event.key === STORAGE_KEY && event.newValue) {
+        try {
+          data = JSON.parse(event.newValue);
+          render();
+        } catch (error) {
+          notify("No se pudieron actualizar los datos locales.");
+        }
+      }
+    });
+
+    recordAudit("Apertura del portal");
+    render();
   </script>
 </body>
 </html>
