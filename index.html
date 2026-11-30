@@ -495,6 +495,7 @@
 
     let page = "home";
     let studentId = "";
+    let selectedEducator = "";
     let educatorGroupId = "";
     let adminSection = "management";
     let dashboard = "enrollment";
@@ -885,7 +886,9 @@
     }
 
     function educatorView() {
-      const groups = data.groups.filter(group => group.active);
+      const educators = [...new Set(data.groups.map(group => group.educator))];
+      if (!educators.includes(selectedEducator)) selectedEducator = educators[0] || "";
+      const groups = data.groups.filter(group => group.active && group.educator === selectedEducator);
       if (!educatorGroupId || !groups.some(group => group.id === educatorGroupId)) {
         educatorGroupId = groups[0]?.id || "";
       }
@@ -894,7 +897,10 @@
       return `
         ${pageHeader("Gestión de grupos", "Grupos y estudiantes a cargo del educador seleccionado.")}
         <div class="notice">Vista de previsualización: la asignación de educadores no está autenticada ni aislada entre cuentas.</div>
-        <label class="field role-switch"><span>Grupo asignado</span><select onchange="educatorGroupId=this.value;render()">${groups.map(item => `<option value="${esc(item.id)}" ${item.id === educatorGroupId ? "selected" : ""}>${esc(item.program)} · ${esc(item.name)} · ${esc(item.educator)}</option>`).join("")}</select></label>
+        <div class="row">
+          <label class="field"><span>Educador para previsualizar</span><select onchange="selectedEducator=this.value;educatorGroupId='';render()">${educators.map(educator => `<option ${educator === selectedEducator ? "selected" : ""}>${esc(educator)}</option>`).join("")}</select></label>
+          <label class="field"><span>Grupo asignado</span><select onchange="educatorGroupId=this.value;render()">${groups.map(item => `<option value="${esc(item.id)}" ${item.id === educatorGroupId ? "selected" : ""}>${esc(item.program)} · ${esc(item.name)}</option>`).join("")}</select></label>
+        </div>
         ${group ? `<div class="stats"><div class="stat-card"><span>Estudiantes activos</span><strong>${students.length}</strong></div><div class="stat-card"><span>Programa</span><strong style="font-size:18px">${esc(group.program)}</strong></div><div class="stat-card"><span>Horario y aula</span><strong style="font-size:15px">${esc(group.schedule)} · ${esc(group.classroom)}</strong></div></div>` : ""}
         <h2>Asistencia diaria</h2>
         <form class="card" onsubmit="saveAttendance(event,'${esc(group?.id || "")}')">
@@ -991,11 +997,12 @@
         </div>
         <h2>Grupos, horarios y cupos</h2>
         <div class="table-wrap"><table><thead><tr><th>Programa</th><th>Grupo</th><th>Aula</th><th>Horario</th><th>Educador</th><th>Cupo</th><th>Disponibles</th><th>Estado</th></tr></thead><tbody>
-          ${data.groups.map(group => `<tr><td>${esc(group.program)}</td><td>${esc(group.name)}</td><td>${esc(group.classroom)}</td><td>${esc(group.schedule)}</td><td>${esc(group.educator)}</td><td>${group.capacity}</td><td>${groupCapacity(group)}</td><td><button class="button secondary" onclick="toggleGroup('${esc(group.id)}')">${group.active ? "Activo" : "Inactivo"} · cambiar</button></td></tr>`).join("")}
+          ${data.groups.map(group => `<tr><td>${esc(group.program)}</td><td>${esc(group.name)}</td><td>${esc(group.classroom)}</td><td>${esc(group.schedule)}</td><td>${esc(group.educator)}</td><td>${group.capacity}</td><td>${groupCapacity(group)}</td><td><div class="table-actions"><button class="button secondary" onclick="editGroup('${esc(group.id)}')">Editar</button><button class="button secondary" onclick="toggleGroup('${esc(group.id)}')">${group.active ? "Activo" : "Inactivo"} · cambiar</button></div></td></tr>`).join("")}
         </tbody></table></div>
         <h2>Crear grupo / programa</h2>
         <form class="card" onsubmit="createGroup(event)">
           <div class="form-grid">
+            <input type="hidden" name="groupId">
             <label class="field"><span>Programa</span><select name="program" required>${data.programs.map(program => `<option ${program.active ? "" : "disabled"}>${esc(program.name)}</option>`).join("")}<option value="__new__">+ Crear programa nuevo</option></select></label>
             <label class="field"><span>Nombre del grupo</span><input name="groupName" placeholder="Grupo B" required></label>
             <label class="field"><span>Aula asignada</span><input name="classroom" required></label>
@@ -1004,7 +1011,8 @@
             <label class="field"><span>Cupo máximo</span><input name="capacity" type="number" min="1" required></label>
             <label class="field full" id="newProgramField" hidden><span>Nombre del nuevo programa</span><input name="newProgram"></label>
           </div>
-          <button class="button" type="submit">Crear grupo</button>
+          <button id="groupSubmitButton" class="button" type="submit">Crear grupo</button>
+          <button class="button secondary" type="button" onclick="resetGroupForm()">Nuevo grupo</button>
         </form>
         <div class="table-actions">
           <button class="button secondary" onclick="downloadReport('csv')">Descargar CSV de estudiantes</button>
@@ -1022,9 +1030,35 @@
       render();
     }
 
+    function editGroup(id) {
+      const group = groupById(id);
+      const form = document.querySelector('form[onsubmit="createGroup(event)"]');
+      if (!group || !form) return;
+      form.elements.groupId.value = group.id;
+      form.elements.program.value = group.program;
+      form.elements.groupName.value = group.name;
+      form.elements.classroom.value = group.classroom;
+      form.elements.schedule.value = group.schedule;
+      form.elements.educator.value = group.educator;
+      form.elements.capacity.value = group.capacity;
+      document.querySelector("#newProgramField").hidden = true;
+      document.querySelector("#groupSubmitButton").textContent = "Guardar cambios";
+      form.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function resetGroupForm() {
+      const form = document.querySelector('form[onsubmit="createGroup(event)"]');
+      if (!form) return;
+      form.reset();
+      form.elements.groupId.value = "";
+      document.querySelector("#newProgramField").hidden = true;
+      document.querySelector("#groupSubmitButton").textContent = "Crear grupo";
+    }
+
     function createGroup(event) {
       event.preventDefault();
       const fields = new FormData(event.currentTarget);
+      const groupId = String(fields.get("groupId") || "");
       let program = String(fields.get("program"));
       const newName = String(fields.get("newProgram") || "").trim();
       if (program === "__new__") {
@@ -1036,10 +1070,32 @@
       }
       const capacity = Number(fields.get("capacity"));
       if (!Number.isInteger(capacity) || capacity < 1) return notify("El cupo debe ser un entero mayor que cero.");
+      const groupName = String(fields.get("groupName")).trim();
+      const existing = groupId ? groupById(groupId) : null;
+      if (groupId && !existing) return notify("No se encontró el grupo que intentas editar.");
+      if (existing) {
+        const enrolled = groupStudents(existing.id).length;
+        if (capacity < enrolled) return notify(`El cupo no puede ser menor que las ${enrolled} matrículas activas.`);
+        Object.assign(existing, {
+          program,
+          name: groupName,
+          classroom: String(fields.get("classroom")).trim(),
+          schedule: String(fields.get("schedule")).trim(),
+          educator: String(fields.get("educator")).trim(),
+          capacity
+        });
+        if (!data.programs.some(item => item.name === program)) {
+          data.programs.push({ name: program, active: true });
+        }
+        recordAudit("Edición local de grupo " + groupName, "Administración de previsualización");
+        notify("Cambios guardados localmente.");
+        render();
+        return;
+      }
       data.groups.push({
         id: "G-" + Date.now(),
         program,
-        name: String(fields.get("groupName")).trim(),
+        name: groupName,
         classroom: String(fields.get("classroom")).trim(),
         schedule: String(fields.get("schedule")).trim(),
         educator: String(fields.get("educator")).trim(),
